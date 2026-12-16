@@ -9,29 +9,38 @@ dialog{border:0;padding:32px;border-radius:26px;color:inherit;background:#fffdf9
 @media(max-width:720px){header .wrap{height:69px;display:flex;justify-content:space-between}header img{width:98px}header .tools{gap:10px}.hero .tools{gap:6px}.hero .tools button{font-size:13px;padding:12px 14px}.cart{font-size:12px;padding:8px 10px;gap:6px}.cart svg{width:18px}aside{font-size:10px}aside:before,aside:after{margin:0 4px}.hero,.story,.reviewbox,.faq{display:block}.hero{margin-top:14px;border-radius:21px}.hero article{padding:26px 20px 0}.hero h1{font-size:clamp(43px,11.8vw,64px)}.hero p{margin:13px 0 16px}.hero small{margin-bottom:12px}.hero figure{aspect-ratio:1.5}.hero figure:after{background:linear-gradient(#ffdfd4,transparent 17%)}.hero figure button{right:12px;bottom:12px;font-size:11px}.trust{padding:22px 0;gap:17px 10px}.trust div{font-size:12px;gap:7px}.trust span{font-size:10px}.trust svg{width:21px}.tiles,#grid{gap:20px 10px;margin-top:18px}.tiles{row-gap:10px}.tiles img{aspect-ratio:1}.tiles span{left:6px;right:6px;bottom:6px;font-size:12px;padding:8px 11px}.tiles button,.photo{border-radius:14px}section{margin-top:42px}#grid .title{font-size:15px}#grid .row{align-items:start;flex-direction:column}#grid .outline{width:100%;margin-top:6px}#grid strong{font-size:15px}#sort{max-width:110px;padding:10px}.links{grid-template-columns:1fr 1fr}.links div:first-child,.links div:last-child{grid-column:span 2}.story img{aspect-ratio:1.5}.story article,.reviewbox{padding:25px}.reviewbox article{margin-top:20px}.quotes{grid-template-columns:1fr}dialog{padding:22px}.tools{flex-wrap:wrap}.faq h2{margin-bottom:14px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style>
-<svg style="display:none" xmlns="http://www.w3.org/2000/svg"><symbol id="basket" viewBox="0 0 24 24"><path d="M2 3h3l3 13h11l3-9H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></symbol></svg>
+
+<link rel=stylesheet href="/icons/style.css">
+<style>
+.ph{font-size:22px;vertical-align:middle;line-height:1}.cart .ph{font-size:20px}#person{display:flex;gap:6px;align-items:center}.trust i{color:var(--rose);font-size:32px}.tools{gap:15px}header .wrap{grid-template-columns:1fr auto 1fr}header nav{gap:18px}button,a{transition:background .2s,color .2s,transform .22s}button:active{transform:scale(.97)}.accent:hover,.dark:hover{transform:translateY(-2px)}#grid article{position:relative}.heart{position:absolute;top:12px;right:12px;background:white;border-radius:50%;width:38px;height:38px;box-shadow:0 2px 10px #0001}.liked{background:var(--rose);color:white}.liked:hover{color:white}.heart:hover{transform:scale(1.12)}.hero article{animation:up .65s both}.hero figure img{animation:pan 12s ease-in-out infinite alternate}
+@keyframes pan{to{transform:scale(1.055)}}@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}@keyframes slide{from{transform:translateX(100%)}to{transform:none}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes pop{from{transform:scale(.7)}to{transform:scale(1)}}
+.hero figure{overflow:hidden}.drawer[open]{animation:slide .32s cubic-bezier(.2,.8,.2,1)}dialog[open]:not(.drawer),#panel form,.storycopy,.quotes article{animation:up .38s both}.rise{animation:up .6s both}
+#about{background:#302022;color:#fff9ee;display:grid;grid-template-columns:1.03fr 1fr;position:relative;overflow:hidden;border-radius:28px}.storyphoto{min-height:480px;position:relative}.storyphoto img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}.storyphoto .badge{position:absolute;bottom:28px;left:28px;display:grid;place-content:center;background:#fff0bf;color:#352121;border-radius:50%;width:108px;height:108px;transform:rotate(-12deg);text-align:center;font-size:13px;font-weight:bold}.badge i{font-size:32px;margin-bottom:6px;animation:spin 16s linear infinite}#about article{padding:clamp(30px,4.6vw,80px);align-self:center}#about small,#about em{color:#ffa1bb}#about p{color:#f8e7e1}#about h2{font-size:clamp(40px,4.25vw,70px)}.tabs{display:flex;gap:18px;border-bottom:1px solid #ffffff36;margin:26px 0 15px}.tabs button{padding:10px 0;border-bottom:2px solid transparent;font-size:14px}.tabs .on,.tabs button:hover{color:#ffadc3;border-color:#ffadc3}.storycopy button{color:#ffc8d5}.storycopy{min-height:142px}
+.reviewbox{background:#ffe7ed}.quotes article,.reviewbox article{box-shadow:0 6px 20px #69304009}.quotes article:hover{transform:translateY(-4px)}mark,.demo{display:inline-block;padding:5px 10px;border-radius:12px;font-size:12px;font-weight:600;background:#fff0da;color:#834715}.demo{margin:4px 0 15px}.drawer{width:min(488px,100vw)}.drawer .accent,.textBtn{width:100%;margin:10px 0}.textBtn{padding:10px 0 15px;font-size:14px}.cartline{padding:14px 0;border-bottom:1px solid var(--line)}.cartline>div,.mini span{flex:1}.cartline img,.mini img{aspect-ratio:1;object-fit:cover}.qty{display:flex;gap:6px;align-items:center;margin:6px 0 0}.drawer .qty button{display:grid;place-items:center;margin:0;width:32px;height:32px;padding:0;background:white}.qty i{font-size:16px}.drawer .qty button:last-child{border:none;color:#a62a49;background:none}.muted{color:#776566;font-size:13px}.totals,.box,.mini,.payrow{padding:14px 18px;background:#f6f1eb;border-radius:16px;margin:17px 0}.totals .row{margin:4px 0}.totals .row:last-child{border-top:1px solid var(--line);padding-top:10px;margin-top:10px;font-size:18px}.mini{width:100%;text-align:left;background:white;border:1px solid var(--line)}.drawer small{margin-top:20px}.empty{text-align:center;padding:50px 0}.empty h2{margin-right:0}.empty>i{display:block;font-size:62px;margin:18px;color:var(--rose);animation:pop .5s}.steps{display:flex;gap:7px;margin-bottom:15px}.steps span{flex:1;border-top:4px solid var(--line);padding-top:8px;color:#776666;font-size:13px}.steps .done{border-color:var(--rose);color:var(--rose);font-weight:bold}.payrow{display:flex;align-items:center;gap:12px;cursor:pointer;border:1px solid var(--line)}.payrow:has(:checked){background:#fff0f5;border-color:var(--rose)}.payrow input{margin:0 0 0 auto;width:18px;height:18px;accent-color:var(--rose)}.link{color:var(--rose)}.drawer label{font-size:14px;font-weight:bold}.drawer input{font-weight:400;background:white}.drawer form{margin-top:16px}.back{margin-bottom:14px}.drawer details{overflow-wrap:anywhere}.drawer summary{font-size:15px}
+@media(max-width:1140px){#accountLabel{display:none}header nav{gap:10px}header .tools{gap:10px}}@media(max-width:800px){#about{display:block}.storyphoto{min-height:0;aspect-ratio:1.5}.storyphoto .badge{width:82px;height:82px;bottom:12px;left:14px;font-size:11px}.badge i{font-size:22px}.drawer{border-radius:0!important}header .tools{flex-wrap:nowrap;gap:10px}header img{width:85px}.trust i{font-size:22px}.heart{width:32px;height:32px;top:7px;right:7px}.heart i{font-size:18px}.photo span{top:8px;left:5px;font-size:10px}#about article{padding:26px 22px}.tabs{gap:13px}}@media(max-width:390px){.cart .ph{display:none}header .tools{gap:7px}.tabs button{font-size:12px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
 <aside>Bucket Products · Something for everyone</aside>
-<header><div class=wrap><div><button class=mobile aria-label="Open menu" onclick="menu()"><svg viewBox="0 0 24 24"><path d="M2 6h20M2 12h20M2 18h14"/></svg></button><nav><a href="#shop">Shop all</a><a href="#collections">Collections</a><a href="#about">About us</a><a href="#reviews">Reviews</a></nav></div><a href="#"><img src="/logo.svg" alt="Bucket Products"></a><div class=tools><button class=track onclick="trackOrder()">Track order</button><button aria-label="Search products" onclick="searchShop()"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg></button><button class="dark cart" onclick="bag()"><svg><use href="#basket"/></svg>Cart <b id=count>0</b></button></div></div></header>
+<header><div class=wrap><div><button class=mobile aria-label="Open menu" onclick="menu()"><i aria-hidden=true class="ph ph-list"></i></button><nav><a onclick="filterBy(0)" href="#shop">Shop all</a><a href="#collections">Collections</a><a href="#about">About us</a><a href="#reviews">Reviews</a></nav></div><a href="#"><img src="/logo.svg" alt="Bucket Products"></a><div class=tools><button aria-label="Search products" onclick="searchShop()"><i aria-hidden=true class="ph ph-magnifying-glass"></i></button><button aria-label="Saved products" onclick="wishlist()"><i class="ph ph-heart"></i></button><button id=person aria-label="Customer account and my orders" onclick="account()"><i class="ph ph-user-circle"></i><span id=accountLabel>Sign in</span></button><button class="dark cart" onclick="bag()"><i aria-hidden=true class="ph ph-shopping-cart"></i>Cart <b id=count>0</b></button></div></div></header>
 <main>
-<div class=hero><article><small>✦ &nbsp; The Bucket collection</small><h1>Something<br>for <em>everyone.</em></h1><p>Find a gift that feels personal, from colourful mandala art to little charms for everyday life.</p><div class=tools><button class=accent onclick="go(0)">Shop all &nbsp; <span aria-hidden=true class=diagonal>→</span></button><button class=outline onclick="document.getElementById('collections').scrollIntoView()">Explore collections</button></div></article><figure><img src="/studio.svg" alt="Dot mandala, rudraksha mala and a pink daisy keychain in the sunlight" fetchpriority=high><button id=custom hidden>Customise a mandala <span aria-hidden=true class=diagonal>→</span></button></figure></div>
+<div class=hero><article><small>✦ &nbsp; The Bucket collection</small><h1>Something<br>for <em>everyone.</em></h1><p>Find a gift that feels personal, from colourful mandala art to little charms for everyday life.</p><div class=tools><button class=accent onclick="go(0)">Shop all &nbsp; <span aria-hidden=true class="ph ph-arrow-up-right"></span></button><button class=outline onclick="document.getElementById('collections').scrollIntoView()">Explore collections</button></div></article><figure><img src="/studio.svg" alt="Dot mandala, rudraksha mala and a pink daisy keychain in the sunlight" fetchpriority=high><button id=custom hidden>Customise a mandala <span aria-hidden=true class="ph ph-arrow-up-right"></span></button></figure></div>
 <div class=trust>
-<div><svg viewBox="0 0 24 24"><path d="M2 5h13v13H9M5 18H2V5m13 4h4l3 4v5h-2m-4 0h-1"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg><div style="display:block"><b>India delivery</b><span id=delivery>Fees shown in cart</span></div></div>
-<div><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="12" cy="12" r="4"/><path d="M5 12h.5m13 0h.5"/></svg><div style="display:block"><b>Cash on delivery</b><span id=cod>When orders open</span></div></div>
-<div><svg viewBox="0 0 24 24"><path d="M12 2 3 6v6q0 6 9 10 9-4 9-10V6Z M8 12l3 3 5-6"/></svg><div style="display:block"><b>Buyer reviews</b><span>Delivered orders only</span></div></div>
-<div><svg viewBox="0 0 24 24"><path d="m12 2 10 5v10l-10 5-10-5V7l10-5M2 7l10 5 10-5M12 12v10M7 5l10 5"/></svg><div style="display:block"><b>Order tracking</b><span>Check every stage</span></div></div>
+<div><i aria-hidden=true class="ph ph-truck"></i><div style="display:block"><b>India delivery</b><span id=delivery>Fees shown in cart</span></div></div>
+<div><i aria-hidden=true class="ph ph-wallet"></i><div style="display:block"><b>Cash on delivery</b><span id=cod>When orders open</span></div></div>
+<div><i aria-hidden=true class="ph ph-seal-check"></i><div style="display:block"><b>Buyer reviews</b><span>Delivered orders only</span></div></div>
+<div><i aria-hidden=true class="ph ph-package"></i><div style="display:block"><b>Order tracking</b><span>Check every stage</span></div></div>
 </div>
 <section id=collections><small>01 &nbsp; / &nbsp; Collections</small><h2>Shop by interest</h2><div class=tiles></div></section>
 <section id=shop><small>02 &nbsp; / &nbsp; The shop</small><div class=row><h2>All products</h2><select id=sort aria-label="Sort products" onchange="render()"><option>Featured</option><option>Price ↑</option><option>Price ↓</option></select></div><input id=query hidden type=search placeholder="Search products and collections" oninput="render()"><div id=filters></div><div id=grid>Loading products…</div></section>
-<section class=story id=about><img src="/6.svg" loading=lazy alt="Detail of indigo and white dot mandala coasters"><article><small>03 &nbsp; / &nbsp; About Bucket Products</small><h2>For the people<br>you <em>know best.</em></h2><p>Some people love a quiet morning with their mala. Others want a bright keychain they can spot at the bottom of a bag. We bring both kinds of finds together in one Indian gift shop.</p><p>Our favourite way to make a gift personal? Pick a mandala palette in their colours and add a dedication.</p><button class=dark onclick="go(0)">Explore the shop <span aria-hidden=true class=diagonal>→</span></button></article></section>
-<section id=reviews><div class=reviewbox><div><small>04 &nbsp; / &nbsp; Customer reviews</small><h2>From our <em>buyers.</em></h2><p id=rating></p><button class=dark onclick="writeReview()">Write a review <span aria-hidden=true class=diagonal>→</span></button></div><article id=featuredReview></article></div><div class=quotes></div></section>
+<section id=about><div class=storyphoto><img src="/wrap.svg" alt="A gift tied with a raspberry ribbon beside a dot mandala" loading=lazy><div class=badge><i class="ph ph-flower"></i>Just for you</div></div><article><small>Behind Bucket Products</small><h2>That’s <em>so</em> them.</h2><p>You know the feeling. You spot a tiny pink daisy and immediately think of the friend who puts flowers on everything. That’s the moment we’re here for.</p><div class=tabs><button onclick="story(0)">Our picks</button><button onclick="story(1)">Made personal</button><button onclick="story(2)">Little gifts</button></div><div id=storyText></div></article></section>
+<section id=reviews><div class=reviewbox><div><small>04 &nbsp; / &nbsp; Customer reviews</small><h2>From our <em>buyers.</em></h2><p id=rating></p><button class=dark onclick="writeReview()">Write a review <span aria-hidden=true class="ph ph-arrow-up-right"></span></button></div><article id=featuredReview></article></div><div class=quotes></div></section>
 <section class=faq id=help><div><small>05 &nbsp; / &nbsp; Help</small><h2>Good to know</h2><p>Already placed an order?</p><button class=outline onclick="trackOrder()">Track your order →</button></div><div>
 <details><summary>How do I personalise a mandala?</summary><p>Open a custom mandala, select a colour palette and enter your dedication. Check the wording in your cart before you order.</p></details>
 <details><summary>How much is delivery?</summary><p id=fee>Delivery charges are shown before checkout.</p></details>
-<details><summary>Can I pay when my order arrives?</summary><p id=payment>Checkout is currently closed. Cash on delivery is planned for launch.</p></details>
+<details><summary>Can I pay when my order arrives?</summary><p id=payment>Try a demo payment at checkout. No money is collected and no items are shipped.</p></details>
 <details><summary>How do I request a return or cancellation?</summary><p id=returns>Orders are currently closed. Return terms have not yet been published.</p></details>
 <details><summary>Who can leave a review?</summary><p>Once your order is marked delivered, use your order reference and mobile number to review each product once. Only your display name, rating and comments appear publicly after moderation.</p></details>
 </div></section></main>
-<footer><div class=wrap><div class=links><div><img src="/logo.svg" alt="Bucket Products"><p>Art, gifts and everyday finds.<br>Something for everyone.</p></div><div><b>Discover</b><a href="#collections">Collections</a><button onclick="go(0)">Shop all</button><a href="#about">About us</a><a href="#reviews">Reviews</a></div><div><b>Customer care</b><button onclick="bag()">Your cart</button><button onclick="trackOrder()">Track order</button><a href="#help">Delivery & returns</a><button onclick="writeReview()">Write a review</button></div><div><b>Get in touch</b><p id=contact></p><button onclick="privacy()">Privacy information</button></div></div><div class=row>© Bucket Products 2026<a href="#">Back to top ↑</a></div></div></footer>
+<footer><div class=wrap><div class=links><div><img src="/logo.svg" alt="Bucket Products"><p>Art, gifts and everyday finds.<br>Something for everyone.</p></div><div><b>Discover</b><a href="#collections">Collections</a><button onclick="go(0)">Shop all</button><a href="#about">About us</a><a href="#reviews">Reviews</a></div><div><b>Customer care</b><button onclick="account()">My orders</button><button onclick="bag()">Your cart</button><button onclick="trackOrder()">Track order</button><a href="#help">Delivery & returns</a><button onclick="writeReview()">Write a review</button></div><div><b>Get in touch</b><p id=contact></p><button onclick="privacy()">Privacy information</button></div></div><div class=row>© Bucket Products 2026<a href="#">Back to top ↑</a></div></div></footer>
 <dialog id=modal><button id=x aria-label="Close" onclick="modal.close()">×</button><div id=panel></div></dialog>
 <script>
 const $=s=>document.querySelector(s),modal=$('#modal'),panel=$('#panel'),query=$('#query'),grid=$('#grid'),filters=$('#filters'),sort=$('#sort'),money=v=>'₹'+v.toLocaleString('en-IN'),esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -43,7 +52,7 @@ function render(){
  $('#shop h2').textContent=cats[cat]||'All products'
  grid.innerHTML=products.map((p,i)=>({p,i})).filter(({p})=>(!cat||p.category===cats[cat])&&(p.name+' '+p.category+' '+p.description).toLowerCase().includes(query.value.trim().toLowerCase())).sort((a,b)=>(a.p.price-b.p.price)*[0,1,-1][sort.selectedIndex]).map(({p,i})=>{
  const sold=live&&!p.stock,votes=reviews.filter(r=>r.product===p.id)
- return `<article><button class=photo onclick="detail(${i})"><img loading=lazy src="${p.image}" alt="${esc(p.name)}">${sold?'<span>Sold out</span>':p.kind==='Custom'?'<span>Personalise</span>':''}</button><small>${esc(p.category)}</small><button class=title onclick="detail(${i})">${esc(p.name)}</button>${votes.length?'<a href="#reviews" class=stars>★ '+avg(votes)+' ('+votes.length+')</a>':''}<div class=row><strong>${money(p.price)}</strong><button class=outline ${sold?'disabled':''} onclick="${p.kind==='Standard'?'add':'detail'}(${i})">${sold?'Sold out':p.kind==='Standard'?'Add to cart':p.kind==='Custom'?'Customise':'Select size'}</button></div></article>`
+ return `<article><button class=photo onclick="detail(${i})"><img loading=lazy src="${p.image}" alt="${esc(p.name)}">${sold?'<span>Sold out</span>':p.kind==='Custom'?'<span>Personalise</span>':''}</button><button class="heart ${liked.includes(p.id)?'liked':''}" aria-label="Save ${esc(p.name)}" aria-pressed="${liked.includes(p.id)}" onclick="heart(${i},this)">${ico('heart')}</button><small>${esc(p.category)}</small><button class=title onclick="detail(${i})">${esc(p.name)}</button>${votes.length?'<a href="#reviews" class=stars>★ '+avg(votes)+' ('+votes.length+')</a>':''}<div class=row><strong>${money(p.price)}</strong><button class=outline ${sold?'disabled':''} onclick="${p.kind==='Standard'?'add':'detail'}(${i})">${sold?'Sold out':p.kind==='Standard'?'Add to cart':p.kind==='Custom'?'Customise':'Select size'}</button></div></article>`
  }).join('')||'No matching products. Try another search.'
 }
 function show(html,drawer=false){modal.classList.toggle("drawer",drawer);panel.innerHTML=html;modal.showModal();modal.scrollTop=0}
@@ -58,33 +67,93 @@ function add(i){sessionStorage.removeItem("orderKey");
 }
 function save(){localStorage.bucketLines=JSON.stringify(cart);$('#count').textContent=cart.reduce((s,l)=>s+l.q,0)}
 function change(k,d){const p=products.find(x=>x.id===cart[k].id);if(d>0&&(!p||cart.filter(x=>x.id===p.id).reduce((s,l)=>s+l.q,0)>=(live?Math.min(10,p.stock):10))){bag();panel.insertAdjacentHTML('beforeend','<p>Maximum available quantity reached.</p>');return}if(!(cart[k].q+=d))cart.splice(k,1);sessionStorage.removeItem('orderKey');bag()}
-function bag(review=false){
- save();let total=shipping,bad=false,items=[]
- const lines=cart.map(({id,option,note,q},k)=>{
- const p=products.find(x=>x.id===id)
- const invalid=!p||q>10||(live&&p.stock<cart.filter(x=>x.id===id).reduce((s,l)=>s+l.q,0))||(p.kind==='Standard'?option!=='':!p.options.split(',').map(s=>s.trim()).includes(option))
- if(invalid)bad=true
- total+=(p?.price||0)*q;items.push({id,option,note,q,price:p?.price})
- return '<div class=row>'+(p?'<img src="'+p.image+'" alt="">':'')+'<div style="flex:1;overflow-wrap:anywhere">'+esc(p?.name||'Unavailable')+'<br>'+esc([option,note].filter(Boolean).join(' · '))+(invalid?'<p>Reduce quantity or remove this item.</p>':'')+'<br>'+(review?'Qty '+q:'<button onclick="change('+k+',-1)">−</button>'+q+'<button onclick="change('+k+',1)">+</button><button class=remove onclick="change('+k+',-'+q+')">Remove</button>')+'</div>'+money((p?.price||0)*q)+'</div>'
- }).join('')
- show('<h2>'+(review?'Review order':'Your cart')+'</h2>'+lines+(cart.length?'<hr><div class=row>Delivery <b>'+money(shipping)+'</b></div><div class=row>Total <b>'+money(total)+'</b></div>'+(review?(live?'<form id=checkout><h3>Cash on delivery · India</h3><input name=name autocomplete=name minlength=2 maxlength=80 placeholder="Full name" required><input name=phone inputmode=numeric pattern="[6-9][0-9]{9}" maxlength=10 placeholder="10-digit mobile number" required><input name=address autocomplete=street-address minlength=10 maxlength=300 placeholder="Street, locality, city and state" required><input name=pin inputmode=numeric pattern="[1-9][0-9]{5}" maxlength=6 placeholder="PIN code" required><p>Your details will be shared with Bucket Products to fulfil this order.</p><div id=message role=alert></div><button class=dark>Place COD order · '+money(total)+'</button></form>':'<p>Preview only. Orders and payments are closed.</p>')+'<button onclick="bag()">Edit cart</button>':'<button class=dark '+(bad?'disabled':'')+' onclick="bag(true)">Review order →</button>'):'<p>Your cart is empty.</p><button class=dark onclick="modal.close();go(0)">Browse products</button>'),true)
- if(cart.length&&!review)panel.insertAdjacentHTML('beforeend','<button onclick="modal.close()">← Continue shopping</button>')
- const form=$('#checkout')
- if(form)form.onsubmit=async e=>{
- e.preventDefault();const button=form.querySelector('button');button.disabled=true
- const id=sessionStorage.orderKey||crypto.randomUUID();sessionStorage.orderKey=id
- try{
- const r=await fetch('/api/oms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...Object.fromEntries(new FormData(form)),action:'order',items,total,id})})
- const data=await r.json();if(!r.ok)throw Error(data.error)
- cart=[];save();sessionStorage.removeItem('orderKey');show('<h2>Order received</h2><p>Reference #'+esc(data.id.slice(0,8).toUpperCase())+' · Pay '+money(total)+' on delivery.</p><button class=dark onclick="location.reload()">Continue shopping</button>')
- }catch(err){form.querySelector('#message').textContent=err.message;button.disabled=false}
+let user=null,delivery={},payment='',busy=false,liked=JSON.parse(localStorage.bpHearts||'[]')
+const ico=n=>'<i aria-hidden="true" class="ph ph-'+n+'"></i>',short=o=>o.id.slice(0,8).toUpperCase()
+function heart(i,btn){
+ const id=products[i].id
+ liked=liked.includes(id)?liked.filter(x=>x!==id):[...liked,id]
+ localStorage.bpHearts=JSON.stringify(liked);btn.classList.toggle('liked',liked.includes(id));btn.setAttribute('aria-pressed',liked.includes(id))
+}
+function wishlist(){
+ const saved=products.map((p,i)=>liked.includes(p.id)?mini(p,i):'').join('')
+ show('<h2>Saved picks</h2>'+(saved||'<p>Tap the heart on any product to save it on this device.</p>')+'<button class=dark onclick="modal.close();go(0)">Browse products</button>',true)
+}
+function mini(p,i){return `<button class="row mini" onclick="detail(${i})"><img src="${p.image}" alt=""><span>${esc(p.name)}<br>${money(p.price)}</span>${ico('arrow-up-right')}</button>`}
+function accountLabel(){ $('#accountLabel').textContent=user?'My orders':'Sign in' }
+async function me(){
+ const r=await fetch('/api/oms?action=me',{cache:'no-store'})
+ if(!r.ok)throw Error('Unable to load your orders.')
+ user=await r.json();accountLabel()
+}
+function account(register=false,next=false){
+ if(user)return orders()
+ show(`<small>Bucket Products</small><h2>${register?'Create account':'Welcome back'}</h2><p>Keep your orders in one place and follow delivery updates.</p><form id=auth>${register?'<label>Full name<input name=name required minlength=2 maxlength=80 autocomplete=name></label>':''}<label>Email<input name=email type=email required maxlength=180 autocomplete=email></label><label>Password<input name=password type=password required minlength=10 maxlength=128 autocomplete="${register?'new-password':'current-password'}" placeholder="At least 10 characters"></label><div class=err role=alert></div><button class=dark>${register?'Create account':'Sign in'} ${ico('arrow-right')}</button></form><button class=textBtn onclick="account(${!register},${next})">${register?'Already registered? Sign in':'New here? Create account'}</button>${next?'<button class=outline onclick="checkout(1)">Continue as guest</button>':'<button class=outline onclick="trackOrder()">Track a guest order</button>'}`,true)
+ handle(async b=>{user=await send({...b,action:register?'register':'signin'});accountLabel();next?checkout(1):orders()})
+}
+async function signout(){
+ await send({action:'signout'});user=null;delivery={};accountLabel();modal.close()
+}
+async function orders(){
+ show('<h2>My orders</h2><p>Loading…</p>',true)
+ try{await me()}catch{panel.innerHTML='<p>Unable to load orders.</p><button onclick="orders()">Retry</button>';return}
+ if(!modal.open)return
+ if(!user)return account()
+ panel.innerHTML=`<small>My account</small><h2>Hi, ${esc(user.name.split(' ')[0])}</h2><div class=row><span>${esc(user.email)}</span><button onclick="signout()">Sign out</button></div><h3>My orders (${user.orders.length})</h3>${user.orders.map(o=>`<details><summary>#${short(o)} · ${money(o.total)} <mark>${esc(o.status)}</mark></summary><p>${new Date(o.date).toLocaleDateString('en-IN')} · ${o.demo?esc(o.method)+' · No charge':o.paid?'Paid':'Cash on delivery'}</p>${o.items.map(l=>`<div class=row><span>${esc(l.name)} × ${l.q}<br>${esc([l.option,l.note].filter(Boolean).join(' · '))}</span><b>${money(l.price*l.q)}</b></div>`).join('')}<p>Delivery ${money(o.shipping)}</p>${o.demo?'Test order only. No shipment.':'<p>'+esc(o.address)+' · '+esc(o.pin)+'</p>'+esc(o.tracking||'')}${o.status==='Delivered'?'<button class=outline onclick="writeReview()">Review items</button>':''}</details>`).join('')||'<p>Your first order will appear here.</p>'}<button class=dark onclick="modal.close();go(0)">Continue shopping</button>`
+}
+function bill(){
+ let total=shipping,bad=false
+ const items=cart.map(l=>{
+ const p=products.find(x=>x.id===l.id),price=p?.price||0
+ if(!p||l.q<1||l.q>10||(live&&p.stock<cart.filter(x=>x.id===l.id).reduce((s,x)=>s+x.q,0))||(p.kind==='Standard'?l.option!=='':!p.options.split(',').map(s=>s.trim()).includes(l.option)))bad=true
+ total+=price*l.q;return {...l,price,name:p?.name||'Unavailable',image:p?.image}
+ })
+ return {items,total,bad}
+}
+function lines(items,edit=false){
+ return items.map((l,k)=>`<div class="row cartline">${l.image?'<img src="'+l.image+'" alt="">':''}<div><b>${esc(l.name)}</b><div class=muted>${esc([l.option,l.note].filter(Boolean).join(' · '))}</div>${edit?`<div class=qty><button aria-label="Decrease quantity" onclick="change(${k},-1)">${ico('minus')}</button>${l.q}<button aria-label="Increase quantity" onclick="change(${k},1)">${ico('plus')}</button><button aria-label="Remove item" onclick="change(${k},-${l.q})">${ico('trash')}</button></div>`:'Qty '+l.q}</div><b>${money(l.price*l.q)}</b></div>`).join('')
+}
+function totals(total){return `<div class=totals><div class=row>Subtotal <span>${money(total-shipping)}</span></div><div class=row>Delivery <span>${money(shipping)}</span></div><div class=row><b>Total</b><b>${money(total)}</b></div></div>`}
+function bag(){
+ save()
+ const {items,total,bad}=bill(),extra=products.findIndex(p=>!items.some(l=>l.id===p.id)&&(!live||p.stock>0))
+ show(`<h2>Your cart <em>(${$('#count').textContent})</em></h2>${items.length?lines(items,true)+(bad?'<p class=err>Remove unavailable items or reduce quantities.</p>':'')+totals(total)+'<button class=accent '+(bad?'disabled':'')+' onclick="checkout(1)">'+(live?'Checkout':'Demo checkout')+' '+ico('arrow-right')+'</button><button class=textBtn onclick="modal.close()">Continue shopping</button>':'<div class=empty>'+ico('shopping-cart')+'<h3>Your cart is empty</h3><button class=dark onclick="modal.close();go(0)">Find something special</button></div>'}${extra>=0?'<small>You might also like</small>'+mini(products[extra],extra):''}`,true)
+}
+function checkout(step){
+ const {items,total,bad}=bill();if(!items.length||bad)return bag()
+ const field=(key,label,auto,attrs='',value='')=>`<label>${label}<input name="${key}" autocomplete="${auto}" required ${attrs} value="${esc(delivery[key]??value)}"></label>`
+ let body=''
+ if(step===1)body=`${user?'<p>Signed in as '+esc(user.email)+'</p>':'<p>Checking out as guest. <button class=link onclick="account(false,true)">Sign in to save this order</button></p>'}${live?'':'<button class=outline onclick="example()">Use sample address</button>'}<form id=addressForm>${field('name','Full name','name','minlength=2 maxlength=80',user?.name||'')}${field('phone','Mobile number','tel','inputmode=numeric pattern="[6-9][0-9]{9}" maxlength=10 placeholder="10 digits"')}${field('street','House, street & locality','street-address','minlength=5 maxlength=180')}${field('city','City','address-level2','minlength=2 maxlength=50')}${field('state','State','address-level1','minlength=2 maxlength=50')}${field('pin','PIN code','postal-code','pattern="[1-9][0-9]{5}" maxlength=6 inputmode=numeric')}<button class=accent>Choose payment ${ico('arrow-right')}</button></form>`
+ if(step===2){
+ const choices=live?['Cash on delivery']:['Demo UPI','Demo card','Demo COD']
+ if(!choices.includes(payment))payment=choices[0]
+ body=`<p>Deliver to ${esc(delivery.city)} · ${esc(delivery.pin)}</p><form id=payForm>${choices.map((c,i)=>`<label class=payrow>${ico(live?'truck':['device-mobile','credit-card','truck'][i])}${c}<input type=radio name=method value="${c}" ${c===payment?'checked':''}></label>`).join('')}<p>${live?'Pay the courier when your order arrives.':'These options simulate checkout. No payment credentials are required.'}</p><button class=accent>Review order · ${money(total)}</button></form>`
  }
+ if(step===3)body=`<div class=box><b>${esc(delivery.name)}</b> · ${esc(delivery.phone)}<br>${esc([delivery.street,delivery.city,delivery.state,delivery.pin].join(', '))}<br><button class=link onclick="checkout(1)">Edit address</button></div><div class=row>${esc(payment)}<button onclick="checkout(2)">Change</button></div>${lines(items)}${totals(total)}<div role=alert class=err></div><button class=accent id=place onclick="place()">${live?'Place COD order':'Simulate payment & order'} · ${money(total)}</button>`
+ show(`<button class=back onclick="${step===1?'bag()':'checkout('+(step-1)+')'}">${ico('arrow-left')} Back</button><h2>Checkout</h2><div class=steps>${['Delivery','Payment','Review'].map((s,i)=>'<span class="'+(step>i?'done':'')+'">'+(i+1)+' '+s+'</span>').join('')}</div>${live?'':'<div class=demo>Demo only · No charge or shipment</div>'}${body}`,true)
+ if(step===1)$('#addressForm').onsubmit=e=>{e.preventDefault();delivery=Object.fromEntries(new FormData(e.target));checkout(2)}
+ if(step===2)$('#payForm').onsubmit=e=>{e.preventDefault();payment=new FormData(e.target).get('method');checkout(3)}
+}
+function example(){
+ delivery={name:'Demo Shopper',street:'12 Sample Lane',city:'Mumbai',state:'Maharashtra',pin:'400001',phone:'9000000000'};checkout(1)
+}
+async function place(){
+ if(busy)return
+ const {items,total,bad}=bill();if(bad||!items.length)return bag()
+ const id=sessionStorage.orderKey||crypto.randomUUID();sessionStorage.orderKey=id
+ busy=true;$('#place').disabled=true;$('#x').disabled=true;modal.oncancel=e=>e.preventDefault()
+ try{
+ const data=await send({action:live?'order':'demo',id,items,total,method:payment,member:!!user,...(live?{name:delivery.name,address:[delivery.street,delivery.city,delivery.state].join(', '),phone:delivery.phone,pin:delivery.pin}:{})})
+ cart=[];save();delivery={};sessionStorage.removeItem('orderKey')
+ show(`<div class=empty>${ico('check-circle')}<h2>${live?'Order placed':'Demo complete'}</h2><b>Order #${short(data)} · ${money(total)}</b><p>${live?'Keep this reference to track your order. Pay on delivery.':'No money was collected and nothing will be shipped.'}</p>${user?'<button class=accent onclick="orders()">My orders</button>':live?'<button class=outline onclick="trackOrder()">Track order</button>':'<p>Guest demos are not saved.</p>'}<button class=textBtn onclick="modal.close();go(0)">Continue shopping</button></div>`,true)
+ loadStore()
+ }catch(e){panel.querySelector('.err').textContent=e.message;$('#place').disabled=false}
+ finally{busy=false;$('#x').disabled=false;modal.oncancel=null}
 }
 let reviews=[]
 const avg=a=>(a.reduce((s,r)=>s+r.rating,0)/a.length).toFixed(1)
-function menu(){show('<h2>Explore</h2>'+Array.from($('nav').children).map(a=>'<a class="row line" href="'+a.hash+'" onclick="modal.close()">'+a.textContent+' <span aria-hidden=true class=diagonal>→</span></a>').join('')+'<a class=row href="#help" onclick="modal.close()">Help <span aria-hidden=true class=diagonal>→</span></a><button class=dark onclick="trackOrder()">Track order</button>',true)}
+function menu(){show('<h2>Explore</h2>'+Array.from($('nav').children).map(a=>'<a class="row line" href="'+a.hash+'" onclick="modal.close()">'+a.textContent+' <span aria-hidden=true class="ph ph-arrow-up-right"></span></a>').join('')+'<a class=row href="#help" onclick="modal.close()">Help <span aria-hidden=true class="ph ph-arrow-up-right"></span></a><button class=dark onclick="trackOrder()">Track order</button>',true)}
 function searchShop(){go(0);query.hidden=false;query.focus({preventScroll:true})}
-function privacy(){show('<h2>Privacy information</h2><p>Your cart is saved in this browser. When you order, we store your contact information, address and purchase details to manage delivery and support. Your mobile number and order reference are used to check order status and review eligibility.</p><p>Published reviews include your chosen display name, rating and comments. Please keep personal contact details out of reviews.</p>')}
+function privacy(){show('<h2>Privacy information</h2><p>Your cart and saved picks stay in this browser. Customer accounts store your name, email, password hash and order history. Signed-in demo orders save the selected items but no delivery address. When you order, we store your contact information, address and purchase details to manage delivery and support. Your mobile number and order reference are used to check order status and review eligibility.</p><p>Published reviews include your chosen display name, rating and comments. Please keep personal contact details out of reviews.</p>')}
 async function send(body){const r=await fetch('/api/oms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const data=await r.json();if(!r.ok)throw Error(data.error||'Please try again.');return data}
 function handle(fn){const form=panel.querySelector('form');form.onsubmit=async e=>{e.preventDefault();const btn=form.querySelector('button');btn.disabled=true;try{await fn(Object.fromEntries(new FormData(form)))}catch(err){form.querySelector('.err').textContent=err.message}finally{btn.disabled=false}}}
 function identify(review){
@@ -99,7 +168,26 @@ function identify(review){
 }
 function trackOrder(){identify(false)}
 function writeReview(){identify(true)}
+function story(i){
+ const text=['A string of rudraksha beads for a morning ritual. A portable mixer for the rush afterwards. Our shelves make room for both parts of your day.','Think of their favourite colour. Pick a palette for a dot mandala, then add a few words that only the two of you understand.','A charm on a new set of house keys. A smiley tucked into a birthday card. Sometimes a small gift carries the whole message.']
+ document.querySelectorAll('.tabs button').forEach((el,j)=>{el.classList.toggle('on',i===j);el.setAttribute('aria-pressed',i===j)})
+ $('#storyText').innerHTML='<div class=storycopy><p>'+text[i]+'</p><button onclick="storyShop('+i+')">'+['Discover our picks','Explore custom art','Browse keychains'][i]+' '+ico('arrow-up-right')+'</button></div>'
+}
+function storyShop(i){
+ if(i===1&&products.some(p=>p.kind==='Custom'))return detail(products.findIndex(p=>p.kind==='Custom'))
+ go(i===2?Math.max(0,cats.indexOf('Keychains')):0)
+}
 function showReviews(){
+ if(!reviews.length&&!live){
+ $('#rating').textContent='Preview with fictional examples. Customer ratings will appear after verified purchases.'
+ const examples=[['I picked the ocean blues and added a little line for my sister. She put it right above her desk.','Custom Dot Mandala','Anaya',5],['The bright petals make my keys so much easier to find in a big tote.','Daisy Keychain','Ira',5],['I love the contrast of the white dots against the blue. I’d like a matching tray too.','Indigo Mandala Coasters','Kabir',4]]
+ const sample=([t,p,n,r])=>'<mark>Sample review</mark><p class=stars>'+ico('star').repeat(r)+'</p><h3>“'+t+'”</h3><p>'+n+' · '+p+'</p>'
+ $('#featuredReview').innerHTML=sample(examples[0])
+ $('.quotes').innerHTML=examples.slice(1).map(e=>'<article>'+sample(e)+'</article>').join('')
+ $('.quotes').style.gridTemplateColumns='repeat(auto-fit,minmax(min(100%,310px),1fr))'
+ return
+ }
+
  const cards=reviews.map(r=>'<div class=stars>'+'★'.repeat(r.rating)+'☆'.repeat(5-r.rating)+'</div><p style="overflow-wrap:anywhere">'+esc(r.text)+'</p><b>'+esc(r.author)+'</b> · Verified buyer<p>'+esc(products.find(p=>p.id===r.product)?.name)+'</p>')
  $('#rating').textContent=reviews.length?avg(reviews)+' / 5 from '+reviews.length+' verified purchase reviews':'Every review is linked to a delivered order.'
  $('#featuredReview').innerHTML=cards.shift()||'<div class=stars>☆ ☆ ☆ ☆ ☆</div><h3>No reviews yet</h3><p>Share what you loved or what could be better once your order arrives.</p>'
@@ -110,7 +198,7 @@ async function loadStore(){
  const r=await fetch('/api/oms?action=catalog',{cache:'no-store'});if(!r.ok)throw Error()
  const data=await r.json();products=data.products;live=data.live;shipping=data.shipping;reviews=data.reviews||[]
  cats=['All products',...new Set(products.map(p=>p.category))]
- $('aside').textContent=live?'Cash on delivery across India':'Store preview · Sample products and prices · Orders open soon'
+ $('aside').textContent=live?'Cash on delivery across India':'Store preview · Sample products and prices · Try demo checkout'
  $('.tiles').innerHTML=cats.slice(1).map((c,i)=>'<button onclick="go('+(i+1)+')"><img alt="" src="'+products.find(p=>p.category===c).image+'"><span>'+esc(c)+'</span></button>').join('')
  const custom=products.findIndex(p=>p.kind==='Custom'),cta=$('#custom')
  cta.hidden=custom<0;cta.onclick=()=>detail(custom)
@@ -125,5 +213,9 @@ async function loadStore(){
  save();render();showReviews()
  }catch{grid.innerHTML='<button onclick="loadStore()">Store unavailable. Retry</button>'}
 }
+story(0)
+const reveal=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('rise');reveal.unobserve(e.target)}}))
+document.querySelectorAll('section').forEach(el=>reveal.observe(el))
+me().catch(()=>{})
 loadStore()
 </script></html>
