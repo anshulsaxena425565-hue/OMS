@@ -4,35 +4,67 @@
 section{background:#ffe4e9;display:grid;grid-template-columns:1fr 1fr;border-radius:32px;overflow:hidden;align-items:center}article{padding:4.8vw 0 4.8vw 5vw}h1,h2{letter-spacing:-.065em;margin:0}h1{font-size:clamp(54px,6.8vw,108px);line-height:.96}em{color:var(--pink);font-family:Georgia;letter-spacing:-.075em}p{line-height:1.55;color:#584e51;margin:22px 0 30px;max-width:410px}small{display:block;font-size:11px;letter-spacing:1.6px;font-weight:bold;text-transform:uppercase;margin-bottom:20px}figure{position:relative;margin:0;height:100%;background:radial-gradient(ellipse,#ffb7ca,transparent 68%)}figure button{position:absolute;padding:0;border:6px solid white;box-shadow:0 14px 24px #6e293b25;width:52%;border-radius:18%;transform:rotate(-9deg);left:4%;top:13%;transition:.3s}figure button:hover{z-index:4;scale:1.05}figure button:nth-child(2){width:35%;left:57%;top:9%;transform:rotate(12deg)}figure button:nth-child(3){width:35%;left:46%;top:49%;transform:rotate(9deg)}figure img{display:block;width:100%;border-radius:16%}figure span{position:absolute;left:16%;bottom:8%;font-size:5vw;color:var(--pink)}h2{font-size:clamp(32px,3.5vw,58px)}#shop{padding:56px 0 22px}select,input{border:1px solid #ddd;padding:13px;max-width:100%}input{cursor:text;width:100%;margin:10px 0}#filters{display:flex;gap:6px;overflow:auto;padding-bottom:24px}#filters button{white-space:nowrap;border:1px solid #ddd;padding:12px 18px}#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:32px 18px}#grid button{text-align:left;padding:0;border-radius:0;position:relative;font-size:17px}#grid img,dialog img{width:100%;border-radius:22px;display:block;transition:.25s}#grid button:hover img{transform:translateY(-5px)}#grid span{position:absolute;right:12px;top:12px;background:white;border-radius:100%;padding:6px 11px;font-size:21px}#grid small{margin:16px 0 7px;color:#76686b;font-size:10px}strong{display:block;margin-top:7px;font-size:15px}footer{margin-top:60px;border-top:1px solid #ddd;padding:30px 0;font-size:14px}dialog{width:440px;border:none;border-radius:26px;padding:24px;background:#fffcf8}dialog::backdrop{background:#17080f70;backdrop-filter:blur(4px)}dialog img{max-height:34vh;object-fit:contain;margin-bottom:20px}dialog .dark{width:100%;margin-top:16px}dialog .row{margin:10px 0}dialog .row img{width:60px;margin:0}dialog h2{font-size:32px}#x{position:absolute;right:12px;top:12px;background:white;font-size:22px;padding:6px 12px}svg{vertical-align:middle}
 @media(max-width:850px){nav{display:none}section{grid-template-columns:1fr}article{padding:34px 22px 0}figure{aspect-ratio:1.35}figure span{font-size:10vw}#grid{grid-template-columns:1fr 1fr;gap:26px 12px}#grid button{font-size:15px}header{height:76px}header img{width:105px}#shop{padding-top:36px}#sort{max-width:130px}p{margin:16px 0 20px}aside{font-size:11px}.dark{padding:13px 18px}}
 </style>
-<aside><b>✦ Store preview</b> &nbsp; Sample products and prices · Orders open soon</aside>
-<header><img src="logo.svg" alt="Bucket Products"><nav><a href="#shop" onclick="filterBy(0)">Shop all</a><button onclick="go(1)">Astrology</button><button onclick="go(2)">Mandala art</button><button onclick="go(3)">Keychains</button><button onclick="go(4)">Viral finds</button></nav><div class=row><button aria-label="Search" onclick="go(0);query.hidden=false;query.focus()"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg></button><button class=dark onclick="bag()">Bag &nbsp; <b id=count>0</b></button></div></header>
-<main><section><article><small>✦ &nbsp; The Bucket edit</small><h1>Something<br>for <em>everyone.</em></h1><p>From rudraksha malas to colourful dot mandalas and everyday finds worth sharing.</p><button class=dark onclick="go(0)">Shop all products &nbsp; ↗</button> <button onclick="detail(0)">Customise art</button></article><figure><button onclick="detail(0)"><img src="0.svg" alt="Custom dot mandala"></button><button onclick="detail(1)"><img src="1.svg" alt="Mala"></button><button onclick="detail(2)"><img src="2.svg" alt="Daisy keychain"></button><span>✦</span></figure></section>
+<aside><b>✦ Bucket Products</b></aside>
+<header><img src="logo.svg" alt="Bucket Products"><nav></nav><div class=row><button aria-label="Search" onclick="go(0);query.hidden=false;query.focus()"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg></button><button class=dark onclick="bag()">Bag &nbsp; <b id=count>0</b></button></div></header>
+<main><section><article><small>✦ &nbsp; The Bucket edit</small><h1>Something<br>for <em>everyone.</em></h1><p>From rudraksha malas to colourful dot mandalas and everyday finds worth sharing.</p><button class=dark onclick="go(0)">Shop all products &nbsp; ↗</button> <button onclick="detail(0)">Customise art</button></article><figure></figure></section>
 <div class=row id=shop><h2>Shop the edit</h2><select id=sort aria-label="Sort products" onchange="render()"><option>Featured</option><option>Price ↑</option><option>Price ↓</option></select></div><input id=query hidden type=search placeholder="Search by product or collection" oninput="render()"><div id=filters></div><div id=grid></div></main><footer>© Bucket Products <a href="#">Back to top ↑</a></footer>
 <dialog id=modal><button id=x aria-label="Close" onclick="modal.close()">×</button><div id=panel></div></dialog>
+<style>
+#grid img,figure img{aspect-ratio:1;object-fit:cover}#grid button{align-self:start}#grid span{font-size:14px;padding:10px}#grid small{overflow-wrap:anywhere}#grid{overflow-wrap:anywhere}nav{overflow:auto;white-space:nowrap}#panel{overflow-wrap:anywhere}#panel input{border-radius:10px}dialog form p{margin:8px 0}#message{color:#bd1046}#panel button:disabled{opacity:.55;cursor:default}#panel .row{flex-wrap:wrap}
+</style>
 <script>
-const cats=['All products','Astrology','Mandala art','Keychains','Viral finds'],products=[
-['Custom Dot Mandala',2,1299,'Choose a colour palette for your circular wall art. Add a name or a short dedication.'],
-['Rudraksha Mala',1,599,'A strand of textured brown beads finished with a red tassel.'],
-['Daisy Keychain',3,149,'A glossy pink flower with a gold-tone ring for keys or bags.'],
-['Portable Mixer',4,999,'A mint green portable blender for single-serve smoothies.'],
-['Little Heart T-shirt',4,549,'A pink crew neck with a tiny white heart detail.'],
-['Posture Corrector',4,699,'Black shoulder straps with a cross-back design.'],
-['Indigo Mandala Coasters',2,449,'Blue and white dot patterns for your tea table.'],
-['Rudraksha Bracelet',1,299,'A simple wrist loop of textured rudraksha beads.'],
-['Smiley Keychain',3,129,'A sunshine yellow charm with a gold-tone ring.']]
-let cat=0,cart=JSON.parse(localStorage.bucketCart||'[]')
-const money=v=>'₹'+v.toLocaleString('en-IN'),escapeText=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const $=s=>document.querySelector(s),modal=$('#modal'),panel=$('#panel'),query=$('#query'),grid=$('#grid'),filters=$('#filters'),sort=$('#sort'),money=v=>'₹'+v.toLocaleString('en-IN'),esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+let products=[],cats=[],cat=0,live=false,shipping=0,cart=JSON.parse(localStorage.bucketLines||'[]')
 function filterBy(i){cat=i;query.value='';render()}
-function go(i){filterBy(i);shop.scrollIntoView()}
+function go(i){filterBy(i);$('#shop').scrollIntoView()}
 function render(){
-filters.innerHTML=cats.map((c,i)=>'<button class="'+(i===cat?'active':'')+'" onclick="filterBy('+i+')">'+c+'</button>').join('')
-grid.innerHTML=products.map((p,i)=>({p,i})).filter(({p})=>(!cat||p[1]===cat)&&(p[0]+' '+cats[p[1]]+' '+p[3]).toLowerCase().includes(query.value.trim().toLowerCase())).sort((a,b)=>(a.p[2]-b.p[2])*[0,1,-1][sort.selectedIndex]).map(({p,i})=>'<button onclick="detail('+i+')"><img alt="" src="'+i+'.svg"><span>+</span><small>'+cats[p[1]]+'</small>'+p[0]+'<strong>'+money(p[2])+'</strong></button>').join('')||'No matches. Try another search.'
+ filters.innerHTML=cats.map((c,i)=>'<button class="'+(i===cat?'active':'')+'" onclick="filterBy('+i+')">'+esc(c)+'</button>').join('')
+ grid.innerHTML=products.map((p,i)=>({p,i})).filter(({p})=>(!cat||p.category===cats[cat])&&(p.name+' '+p.category+' '+p.description).toLowerCase().includes(query.value.trim().toLowerCase())).sort((a,b)=>(a.p.price-b.p.price)*[0,1,-1][sort.selectedIndex]).map(({p,i})=>'<button onclick="detail('+i+')"><img alt="" src="'+p.image+'"><span>'+(live&&!p.stock?'Sold out':'+')+'</span><small>'+esc(p.category)+'</small>'+esc(p.name)+'<strong>'+money(p.price)+'</strong></button>').join('')||'No matches. Try another search.'
 }
 function show(html){panel.innerHTML=html;modal.showModal();modal.scrollTop=0}
-function detail(i){let [name,c,price,desc]=products[i];show('<img alt="" src="'+i+'.svg"><small>'+cats[c]+'</small><h2>'+name+'</h2><strong>'+money(price)+'</strong><p>'+desc+'</p>'+(i===0?'Palette <select id=variant><option>Festival brights</option><option>Ocean blues</option><option>Earth tones</option></select><input maxlength=50 id=note placeholder="Name or dedication (optional)">':i===4?'Size <select id=variant><option>S</option><option>M</option><option>L</option><option>XL</option></select>':'')+'<button class=dark onclick="add('+i+')">Add to bag</button>')}
-function add(i){let v=[document.querySelector('#variant')?.value,document.querySelector('#note')?.value.trim()].filter(Boolean).join(' · '),line=cart.find(l=>l.i===i&&l.v===v);if(line)line.q++;else cart.push({i,v,q:1});bag()}
-function save(){localStorage.bucketCart=JSON.stringify(cart);count.textContent=cart.reduce((s,l)=>s+l.q,0)}
-function change(k,d){if(!(cart[k].q+=d))cart.splice(k,1);bag()}
-function bag(review=false){save();show('<h2>'+(review?'Order preview':'Your bag')+'</h2>'+cart.map(({i,v,q},k)=>'<div class=row><img src="'+i+'.svg" alt=""><div style="flex:1;overflow-wrap:anywhere">'+products[i][0]+'<br>'+escapeText(v)+'<br>'+(review?'Qty '+q:'<button onclick="change('+k+',-1)">−</button>'+q+'<button onclick="change('+k+',1)">+</button>')+'</div>'+money(products[i][2]*q)+'</div>').join('')+(cart.length?'<hr><div class=row>Subtotal <b>'+money(cart.reduce((s,l)=>s+products[l.i][2]*l.q,0))+'</b></div>'+(review?'<p>Preview only. Orders and payments are closed. Your bag is saved on this device.</p><button class=dark onclick="bag()">Edit bag</button>':'<button class=dark onclick="bag(true)">Review order →</button>'):'<p>Your bag is empty.</p><button class=dark onclick="modal.close();go(0)">Browse products</button>'))}
-render();save()
+function detail(i){
+ const p=products[i];if(!p)return
+ show('<img alt="" src="'+p.image+'"><small>'+esc(p.category)+'</small><h2>'+esc(p.name)+'</h2><strong>'+money(p.price)+'</strong><p>'+esc(p.description)+'</p>'+(p.kind==='Standard'?'':(p.kind==='Size'?'Size':'Palette')+' <select id=variant>'+p.options.split(',').map(x=>'<option>'+esc(x.trim())+'</option>').join('')+'</select>')+(p.kind==='Custom'?'<input maxlength=60 id=note placeholder="Name or dedication (optional)">':'')+'<button class=dark '+(live&&!p.stock?'disabled':'')+' onclick="add('+i+')">'+(live&&!p.stock?'Sold out':'Add to bag')+'</button>')
+}
+function add(i){sessionStorage.removeItem("orderKey");
+ const p=products[i],option=$('#variant')?.value||'',note=$('#note')?.value.trim()||'',line=cart.find(l=>l.id===p.id&&l.option===option&&l.note===note)
+ if(line)line.q++;else cart.push({id:p.id,option,note,q:1});bag()
+}
+function save(){localStorage.bucketLines=JSON.stringify(cart);$('#count').textContent=cart.reduce((s,l)=>s+l.q,0)}
+function change(k,d){if(!(cart[k].q+=d))cart.splice(k,1);sessionStorage.removeItem('orderKey');bag()}
+function bag(review=false){
+ save();let total=shipping,bad=false,items=[]
+ const lines=cart.map(({id,option,note,q},k)=>{
+ const p=products.find(x=>x.id===id)
+ const invalid=!p||q>10||(live&&p.stock<cart.filter(x=>x.id===id).reduce((s,l)=>s+l.q,0))||(p.kind==='Standard'?option!=='':!p.options.split(',').map(s=>s.trim()).includes(option))
+ if(invalid)bad=true
+ total+=(p?.price||0)*q;items.push({id,option,note,q,price:p?.price})
+ return '<div class=row>'+(p?'<img src="'+p.image+'" alt="">':'')+'<div style="flex:1;overflow-wrap:anywhere">'+esc(p?.name||'Unavailable')+'<br>'+esc([option,note].filter(Boolean).join(' · '))+(invalid?'<p>Reduce quantity or remove this item.</p>':'')+'<br>'+(review?'Qty '+q:'<button onclick="change('+k+',-1)">−</button>'+q+'<button onclick="change('+k+',1)">+</button>')+'</div>'+money((p?.price||0)*q)+'</div>'
+ }).join('')
+ show('<h2>'+(review?'Review order':'Your bag')+'</h2>'+lines+(cart.length?'<hr><div class=row>Delivery <b>'+money(shipping)+'</b></div><div class=row>Total <b>'+money(total)+'</b></div>'+(review?(live?'<form id=checkout><h3>Cash on delivery · India</h3><input name=name autocomplete=name minlength=2 maxlength=80 placeholder="Full name" required><input name=phone inputmode=numeric pattern="[6-9][0-9]{9}" maxlength=10 placeholder="10-digit mobile number" required><input name=address autocomplete=street-address minlength=10 maxlength=300 placeholder="Street, locality, city and state" required><input name=pin inputmode=numeric pattern="[1-9][0-9]{5}" maxlength=6 placeholder="PIN code" required><p>Your details will be shared with Bucket Products to fulfil this order.</p><div id=message role=alert></div><button class=dark>Place COD order · '+money(total)+'</button></form>':'<p>Preview only. Orders and payments are closed.</p>')+'<button onclick="bag()">Edit bag</button>':'<button class=dark '+(bad?'disabled':'')+' onclick="bag(true)">Review order →</button>'):'<p>Your bag is empty.</p><button class=dark onclick="modal.close();go(0)">Browse products</button>'))
+ const form=$('#checkout')
+ if(form)form.onsubmit=async e=>{
+ e.preventDefault();const button=form.querySelector('button');button.disabled=true
+ const id=sessionStorage.orderKey||crypto.randomUUID();sessionStorage.orderKey=id
+ try{
+ const r=await fetch('/api/oms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...Object.fromEntries(new FormData(form)),action:'order',items,total,id})})
+ const data=await r.json();if(!r.ok)throw Error(data.error)
+ cart=[];save();sessionStorage.removeItem('orderKey');show('<h2>Order received</h2><p>Reference #'+esc(data.id.slice(0,8).toUpperCase())+' · Pay '+money(total)+' on delivery.</p><button class=dark onclick="location.reload()">Continue shopping</button>')
+ }catch(err){form.querySelector('#message').textContent=err.message;button.disabled=false}
+ }
+}
+async function loadStore(){
+ try{
+ const r=await fetch('/api/oms?action=catalog',{cache:'no-store'});if(!r.ok)throw Error()
+ const data=await r.json();products=data.products;live=data.live;shipping=data.shipping
+ cats=['All products',...new Set(products.map(p=>p.category))]
+ $('aside').textContent=live?'Cash on delivery · India'+(data.contact?'  |  '+data.contact:''):'✦ Store preview · Sample products and prices · Orders open soon'
+ $('nav').innerHTML=cats.slice(0,5).map((c,i)=>'<button onclick="go('+i+')">'+esc(i?c:'Shop all')+'</button>').join('')
+ $('figure').innerHTML=products.slice(0,3).map((p,i)=>'<button onclick="detail('+i+')"><img src="'+p.image+'" alt="'+esc(p.name)+'"></button>').join('')+'<span>✦</span>'
+ const custom=products.findIndex(p=>p.kind==='Custom'),cta=$('article button:last-child')
+ cta.hidden=custom<0;cta.onclick=()=>detail(custom)
+ save();render()
+ }catch{grid.innerHTML='<button onclick="loadStore()">Store unavailable. Retry</button>'}
+}
+$('nav').innerHTML='';$('figure').innerHTML='';$('article button:last-child').hidden=true;loadStore()
 </script></html>
