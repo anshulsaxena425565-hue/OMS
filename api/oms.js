@@ -36,6 +36,62 @@ export default async function handler(req,res){
  catch(e){console.error(e.name);check(false,'Could not save. Refresh before retrying.',409)}
  }
  if(!post&&a==='catalog')return res.json(publicData())
+ const sessionId=req.headers.cookie?.match(/(?:^|; *)bp_customer=([^;]+)/)?.[1]||''
+ const [uid,expires,proof]=sessionId.split('.')
+ const stamp=(id,t)=>sign('shopper:'+id+':'+t)
+ const signed=/^[a-f0-9]{64}$/.test(uid)&&Number(expires)>Date.now()&&equal(proof,stamp(uid,expires))
+ function setCustomer(id){
+ const t=Date.now()+604800000
+ res.setHeader('Set-Cookie','bp_customer='+(id?[id,t,stamp(id,t)].join('.'):'')+'; Secure; HttpOnly; SameSite=Lax; Path=/api; Max-Age='+(id?604800:0))
+ }
+ const customerPath=id=>'private/shoppers/'+id+'.json'
+ async function customer(id){
+ const r=await read(customerPath(id))
+ return r?{record:await new Response(r.stream).json(),etag:r.blob.etag}:null
+ }
+ const summary=(id,u)=>({name:u.name,email:u.email,orders:[...u.demos,...db.orders.filter(o=>o.customer===id).map(({token,notes,customer,...order})=>order)].sort((x,y)=>y.date-x.date)})
+ if(post&&a==='signout'){setCustomer(null);return res.json({})}
+ if(post&&['register','signin'].includes(a)){
+ const email=str(b.email,180,5).toLowerCase(),pass=str(b.password,128,10)
+ check(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email),'Enter a valid email.')
+ const ip='account:'+req.headers['x-real-ip'],now=Date.now()
+ let f=fails.get(ip);if(!f||f.until<now)f={until:now+600000,count:0}
+ fails.set(ip,f);check(++f.count<=15,'Please try later.',429)
+ const id=sign('email:'+email),found=await customer(id),salt=found?.record.salt||randomUUID(),hash=scryptSync(pass,salt,64).toString('hex')
+ let user=found?.record
+ if(a==='register'){
+ check(!found,'Account exists. Please sign in.',409)
+ user={salt,hash,email,name:str(b.name,80,2),demos:[]}
+ await put(customerPath(id),JSON.stringify(user),{access:'private',addRandomSuffix:false,allowOverwrite:false})
+ }else check(user&&equal(hash,user.hash),'Incorrect email or password.',401)
+ setCustomer(id);return res.json(summary(id,user))
+ }
+ if(!post&&a==='me'){
+ if(!signed)return res.json(null)
+ const u=await customer(uid)
+ return res.json(u?summary(uid,u.record):null)
+ }
+ if(post&&a==='demo'){
+ check(!db.live,'Demo checkout is closed. Refresh the shop.')
+ check(Array.isArray(b.items)&&b.items.length&&b.items.length<=40)
+ const id=str(b.id,36,36);check(/^[a-f0-9-]{36}$/.test(id))
+ const items=b.items.map(l=>{
+ const p=publicData().products.find(p=>p.id===l.id),q=num(l.q,1)
+ check(p&&q<=10&&p.price===l.price,'Product changed. Refresh the shop.')
+ return {id:p.id,name:p.name,price:p.price,q,option:str(l.option||'',100),note:str(l.note||'',60)}
+ })
+ const demo={id,items,date:Date.now(),demo:true,status:'Demo complete',method:one(b.method,['Demo UPI','Demo card','Demo COD']),shipping:db.shipping,total:items.reduce((t,l)=>t+l.q*l.price,db.shipping)}
+ check(b.total===demo.total)
+ if(b.member){
+ check(signed,'Please sign in again.',401)
+ const u=await customer(uid);check(u?.etag,'Sign in again.',401)
+ const existing=u.record.demos.find(o=>o.id===id)
+ if(existing)return res.json(existing)
+ u.record.demos=[demo,...u.record.demos].slice(0,25)
+ await put(customerPath(uid),JSON.stringify(u.record),{access:'private',addRandomSuffix:false,allowOverwrite:true,ifMatch:u.etag})
+ }
+ return res.json(demo)
+ }
  if(post&&['review','track'].includes(a)){
  const ip='lookup:'+req.headers['x-real-ip'],now=Date.now()
  let f=fails.get(ip);if(!f||f.until<now)f={until:now+600000,count:0}
@@ -51,6 +107,7 @@ export default async function handler(req,res){
  }
  if(post&&a==='order'){
  check(db.live,'Orders are closed.')
+ if(b.member)check(signed,'Sign in again before ordering.',401)
  const id=str(b.id,36,36);check(/^[a-f0-9-]{36}$/.test(id))
  if(db.orders.some(o=>o.id===id))return res.json({id})
  check(Array.isArray(b.items)&&b.items.length>0&&b.items.length<=40)
@@ -67,7 +124,7 @@ export default async function handler(req,res){
  })
  const total=items.reduce((s,l)=>s+l.price*l.q,db.shipping)
  check(total===b.total,'Total changed. Refresh before ordering.')
- db.orders.unshift({id,token,date:Date.now(),name:str(b.name,80,2),phone,pin,address:str(b.address,300,10),items,total,shipping:db.shipping,status:'New',paid:false,tracking:'',notes:''})
+ db.orders.unshift({id,customer:signed&&b.member?uid:null,token,date:Date.now(),name:str(b.name,80,2),phone,pin,address:str(b.address,300,10),items,total,shipping:db.shipping,status:'New',paid:false,tracking:'',notes:''})
  await save();return res.json({id})
  }
  const cookie=req.headers.cookie?.match(/(?:^|; *)bp_session=([^;]+)/)?.[1]||''
