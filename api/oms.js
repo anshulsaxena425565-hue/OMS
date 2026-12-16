@@ -25,7 +25,9 @@ export default async function handler(req,res){
  }
  const result=await read(file)
  const db=result?await new Response(result.stream).json():{products:seed,orders:[],live:false,shipping:0,version:0,contact:''}
- const publicData=()=>({products:db.products.filter(p=>p.status==='Published'||(!db.live&&p.status==='Sample')).map(({sku,...p})=>p),live:db.live,shipping:db.shipping,contact:db.contact})
+ db.reviews??=[]
+ const approved=db.reviews.filter(r=>r.status==='Published'&&db.products.some(p=>p.id===r.product&&p.status==='Published')).map(({product,rating,text,author,date})=>({product,rating,text,author,date}))
+ const publicData=()=>({reviews:approved,products:db.products.filter(p=>p.status==='Published'||(!db.live&&p.status==='Sample')).map(({sku,...p})=>p),live:db.live,shipping:db.shipping,contact:db.contact})
  const state=()=>{const {hash,salt,...data}=db;return data}
  async function save(){
  db.version++
@@ -34,6 +36,19 @@ export default async function handler(req,res){
  catch(e){console.error(e.name);check(false,'Could not save. Refresh before retrying.',409)}
  }
  if(!post&&a==='catalog')return res.json(publicData())
+ if(post&&['review','track'].includes(a)){
+ const ip='lookup:'+req.headers['x-real-ip'],now=Date.now()
+ let f=fails.get(ip);if(!f||f.until<now)f={until:now+600000,count:0}
+ fails.set(ip,f);check(++f.count<=20,'Try again in ten minutes.',429)
+ const ref=str(b.ref,8,8).toLowerCase(),phone=str(b.phone,10,10)
+ const o=db.orders.find(x=>x.id.slice(0,8)===ref&&x.phone===phone)
+ check(o,'Check your order reference and mobile number.',404)
+ if(a==='track')return res.json({status:o.status,tracking:o.tracking,items:o.items.map(({id,name})=>({id,name}))})
+ check(o.status==='Delivered'&&o.items.some(x=>x.id===b.product),'Only delivered purchases can be reviewed.')
+ check(!db.reviews.some(r=>r.order===o.id&&r.product===b.product),'You already submitted a review for this item.')
+ db.reviews.unshift({id:randomUUID(),date:now,order:o.id,product:b.product,author:str(b.author,32,1),text:str(b.text,600,5),rating:one(b.rating,[1,2,3,4,5]),status:'Pending'})
+ await save();return res.json({ok:true})
+ }
  if(post&&a==='order'){
  check(db.live,'Orders are closed.')
  const id=str(b.id,36,36);check(/^[a-f0-9-]{36}$/.test(id))
@@ -102,6 +117,9 @@ export default async function handler(req,res){
  one(b.status,[o.status,...flow[o.status]])
  if(b.status!==o.status&&['Cancelled','Returned'].includes(b.status))for(const l of o.items)db.products.find(p=>p.id===l.id).stock+=l.q
  Object.assign(o,{status:b.status,paid:!!b.paid,tracking:str(b.tracking,150),notes:str(b.notes,800)})
+ }else if(a==='moderate'){
+ const review=db.reviews.find(x=>x.id===b.id);check(review)
+ review.status=one(b.status,['Published','Hidden'])
  }else if(a==='password'){
  db.salt=randomUUID();db.hash=scryptSync(str(b.password,128,12),db.salt,32).toString('hex')
  }else check(false)
