@@ -1,1 +1,1 @@
-{"private":true,"type":"module","dependencies":{"@vercel/blob":"^2.3.0"}}
+{"private":true,"type":"module","scripts":{"build":"mkdir -p public/icons && cp *.html *.svg public/ && cp -R node_modules/@phosphor-icons/web/src/regular/. public/icons/"},"dependencies":{"@vercel/blob":"^2.3.0","@phosphor-icons/web":"2.1.1"}}
