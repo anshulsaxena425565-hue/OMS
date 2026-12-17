@@ -91,7 +91,7 @@ function shopSettings(root){
 }
 function batch(){
  if(!selected.size)return notice('Select products first.')
- popup('Update '+selected.size+' products','<label>Action<select name=mode>'+opts(['stock','Published','Draft','Archived'])+'</select></label><p>Stock adds or subtracts the same quantity from every selected product. Other actions change visibility.</p><label>Quantity change<input type=number name=delta placeholder="Example +5 or -2"></label><label>Stock reason<input name=reason maxlength=90 placeholder="Restock, damage or count correction"></label>',b=>{
+ popup('Update '+selected.size+(selected.size===1?' product':' products'),'<label>Action<select name=mode>'+opts(['stock','Published','Draft','Archived'])+'</select></label><p>Stock adds or subtracts the same quantity from every selected product. Other actions change visibility.</p><label>Quantity change<input type=number name=delta placeholder="Example +5 or -2"></label><label>Stock reason<input name=reason maxlength=90 placeholder="Restock, damage or count correction"></label>',b=>{
  if(b.mode==='stock'&&(!+b.delta||b.reason.trim().length<2))throw Error('Enter a non-zero quantity and reason.')
  if(confirm('Apply this update to '+selected.size+' selected products?'))return call({...b,delta:+b.delta,action:'bulk',ids:[...selected]})
  })
@@ -140,7 +140,7 @@ function renderRecords(){
  visibleIds=ids
  rows=[headers,...data]
  if(page==='Orders')rows=[[...headers,'Address','PIN','Items','Shipping','Discount','Tracking'],...data.map((row,i)=>{const o=db.orders.find(o=>o.id===ids[i]);return [...row,o.address,o.pin,o.items.map(l=>[l.sku,l.name,l.option,l.note,'×'+l.q].filter(Boolean).join(' ')).join(' | '),o.shipping,o.discount||0,o.tracking||'']})]
- $('#listing').innerHTML='<div class=row><h2>'+data.length+' '+(page==='Inventory'?'stock items':page.toLowerCase())+'</h2><small>Select a row for details</small></div><table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+data.map((v,i)=>'<tr tabindex=0 data-id="'+ids[i]+'">'+v.map((s,j)=>'<td>'+(!j&&open===edit?'<img alt="" src="'+db.products.find(p=>p.id===ids[i]).image+'">':'')+(j>=5||headers[j]==='Stock'?tag(s,['Paid','Published','Delivered'].includes(s)?'green':s==='New'||s==='Unpaid'||Number(s)<=5?'pink':''):esc(s))+'</td>').join('')+'</tr>').join('')+'</tbody></table>'+(!data.length?'<p>No matching records.</p>':'')
+ $('#listing').innerHTML='<div class=row><h2>'+data.length+' '+(page==='Inventory'?'stock item':page.toLowerCase().slice(0,-1))+(data.length===1?'':'s')+'</h2><small>Select a row for details</small></div><table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+data.map((v,i)=>'<tr tabindex=0 data-id="'+ids[i]+'">'+v.map((s,j)=>'<td>'+(!j&&open===edit?'<img alt="" src="'+db.products.find(p=>p.id===ids[i]).image+'">':'')+(j>=5||headers[j]==='Stock'?tag(s,['Paid','Published','Delivered'].includes(s)?'green':s==='New'||s==='Unpaid'||Number(s)<=5?'pink':''):esc(s))+'</td>').join('')+'</tr>').join('')+'</tbody></table>'+(!data.length?'<p>No matching records.</p>':'')
  if(open===edit){
  $('#batch').textContent='Bulk update ('+selected.size+')'
  $('#listing thead tr').insertAdjacentHTML('afterbegin','<th><input aria-label="Select visible products" type=checkbox '+(ids.length&&ids.every(id=>selected.has(id))?'checked':'')+' onchange="for(const id of visibleIds)this.checked?selected.add(id):selected.delete(id);renderRecords()"></th>')
