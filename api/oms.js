@@ -1,4 +1,4 @@
-import {get,put} from '@vercel/blob'
+import {get,put,head} from '@vercel/blob'
 import {createHmac,randomUUID,scryptSync,timingSafeEqual} from 'node:crypto'
 import seed from '../seed.js'
 const file='private/oms.json', key=process.env.OMS_SETUP_CODE
@@ -23,6 +23,13 @@ export default async function handler(req,res){
  res.setHeader('Content-Type','image/webp');res.setHeader('Cache-Control','public,max-age=86400')
  return res.end(Buffer.from(await new Response(photo.stream).arrayBuffer()))
  }
+ async function writeTag(path,observed){
+ check(observed,'Cannot verify version',503)
+ if(!observed.startsWith('W/'))return observed
+ const current=await head(path)
+ check(current.etag&&current.etag===observed.slice(2),'Another change was saved. Refresh before retrying.',409)
+ return current.etag
+ }
  const result=await read(file)
  const db=result?await new Response(result.stream).json():{products:seed,orders:[],live:false,shipping:0,version:0,contact:''}
  db.reviews??=[]
@@ -38,13 +45,21 @@ export default async function handler(req,res){
  return {shipping,discount,code,total:subtotal+shipping-discount}
  }
  const approved=db.reviews.filter(r=>r.status==='Published'&&db.products.some(p=>p.id===r.product&&p.status==='Published')).map(({product,rating,text,author,date})=>({product,rating,text,author,date}))
- const publicData=()=>({store:db.store,reviews:approved,products:db.products.filter(p=>p.status==='Published'||(!db.live&&p.status==='Sample')).map(({sku,...p})=>p),live:db.live,shipping:db.shipping,contact:db.contact})
- const state=()=>{const {hash,salt,...data}=db;return {...data,orders:data.orders.map(({token,customer,...o})=>o)}}
+ const samples=[1699,799,199,1399,749,999,599,399,179]
+ function withPrice(p){
+ if(p.status!=='Sample'||p.mrp!==undefined)return p
+ const example=samples[p.id]
+ return {...p,mrp:example>p.price?example:0}
+ }
+ const publicData=()=>({store:db.store,reviews:approved,products:db.products.map(withPrice).filter(p=>p.status==='Published'||(!db.live&&p.status==='Sample')).map(({sku,...p})=>p),live:db.live,shipping:db.shipping,contact:db.contact})
+ const state=()=>{const {hash,salt,...data}=db;return {...data,products:data.products.map(withPrice),orders:data.orders.map(({token,customer,...o})=>o)}}
  async function save(){
  db.version++
- if(result)check(result.blob.etag,'Cannot verify version',503)
- try{await put(file,JSON.stringify(db),{access:'private',addRandomSuffix:false,allowOverwrite:!!result,...(result?{ifMatch:result.blob.etag}:{})})}
- catch(e){console.error(e.name);check(false,'Could not save. Refresh before retrying.',409)}
+ const tag=result?await writeTag(file,result.blob.etag):null
+ try{await put(file,JSON.stringify(db),{access:'private',addRandomSuffix:false,allowOverwrite:!!result,...(result?{ifMatch:tag}:{})})}
+ catch(e){console.error('Store update',e.constructor.name)
+ if(e.constructor.name==='BlobPreconditionFailedError')check(false,'Another change was saved. Refresh before retrying.',409)
+ check(false,'Storage could not save this update. Please retry.',503)}
  }
  if(!post&&a==='catalog')return res.json(publicData())
  const sessionId=req.headers.cookie?.match(/(?:^|; *)bp_customer=([^;]+)/)?.[1]||''
@@ -89,7 +104,7 @@ export default async function handler(req,res){
  const items=b.items.map(l=>{
  const p=publicData().products.find(p=>p.id===l.id),q=num(l.q,1)
  check(p&&q<=10&&p.price===l.price,'Product changed. Refresh the shop.')
- return {id:p.id,name:p.name,price:p.price,q,option:str(l.option||'',100),note:str(l.note||'',60)}
+ return {id:p.id,name:p.name,mrp:p.mrp||0,price:p.price,q,option:str(l.option||'',100),note:str(l.note||'',60)}
  })
  const demo={id,items,date:Date.now(),demo:true,status:'Demo complete',method:one(b.method,['Demo UPI','Demo card','Demo COD']),...costs(items)}
  check(b.total===demo.total)
@@ -99,7 +114,7 @@ export default async function handler(req,res){
  const existing=u.record.demos.find(o=>o.id===id)
  if(existing)return res.json(existing)
  u.record.demos=[demo,...u.record.demos].slice(0,25)
- await put(customerPath(uid),JSON.stringify(u.record),{access:'private',addRandomSuffix:false,allowOverwrite:true,ifMatch:u.etag})
+ await put(customerPath(uid),JSON.stringify(u.record),{access:'private',addRandomSuffix:false,allowOverwrite:true,ifMatch:await writeTag(customerPath(uid),u.etag)})
  }
  return res.json(demo)
  }
@@ -136,7 +151,7 @@ export default async function handler(req,res){
  check(p&&q<=10&&q<=p.stock&&p.price===l.price,'Stock or price changed. Refresh your bag.')
  const option=p.kind==='Standard'?'':one(l.option,p.options.split(',').map(x=>x.trim()))
  p.stock-=q
- return {id:p.id,name:p.name,sku:p.sku,price:p.price,q,option,note:p.kind==='Custom'?str(l.note||'',60):''}
+ return {id:p.id,name:p.name,sku:p.sku,mrp:p.mrp||0,price:p.price,q,option,note:p.kind==='Custom'?str(l.note||'',60):''}
  })
  const prices=costs(items),total=prices.total
  check(!db.orders.some(o=>o.id.slice(0,8)===id.slice(0,8)),'Order reference conflict. Please retry with a fresh cart.')
@@ -183,6 +198,8 @@ export default async function handler(req,res){
  }else if(a==='product'){
  const p=b.product,old=db.products.find(x=>x.id===p.id)
  check(!p.id||old)
+ const mrp=num(p.mrp??old?.mrp??0)
+ check(!mrp||mrp>=p.price,'MRP must be at least the selling price.')
  const sku=str(p.sku,40,1).toUpperCase()
  check(!db.products.some(x=>x!==old&&x.sku===sku),'SKU already exists.')
  const kind=one(p.kind,['Standard','Size','Custom']),options=str(p.options,300)
@@ -208,7 +225,7 @@ export default async function handler(req,res){
  other.push('/api/oms?action=image&id='+id)
  }
  }
- const next={featured:!!p.featured,gallery:p.gallery?other:old?.gallery||[],id:old?.id??randomUUID(),sku,image,kind,options,status:one(p.status,['Published','Draft','Archived','Sample']),name:str(p.name,90,2),category:str(p.category,40,2),description:str(p.description,1500,2),price:num(p.price,1),stock:num(p.stock)}
+ const next={mrp,featured:!!p.featured,gallery:p.gallery?other:old?.gallery||[],id:old?.id??randomUUID(),sku,image,kind,options,status:one(p.status,['Published','Draft','Archived','Sample']),name:str(p.name,90,2),category:str(p.category,40,2),description:str(p.description,1500,2),price:num(p.price,1),stock:num(p.stock)}
  log(sku+' · '+next.status+' · stock '+(old?.stock||0)+' → '+next.stock)
  if(old)Object.assign(old,next);else db.products.unshift(next)
  }else if(a==='store'){
