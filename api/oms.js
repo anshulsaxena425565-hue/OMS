@@ -26,9 +26,20 @@ export default async function handler(req,res){
  const result=await read(file)
  const db=result?await new Response(result.stream).json():{products:seed,orders:[],live:false,shipping:0,version:0,contact:''}
  db.reviews??=[]
+ db.log??=[]
+ db.store??={threshold:0,low:5,headline:'',banner:'',returns:'',delivery:'',code:'',percent:0,minimum:0}
+ function log(text){db.log.unshift({date:Date.now(),text});db.log.length=Math.min(db.log.length,300)}
+ function costs(items){
+ const subtotal=items.reduce((n,l)=>n+l.price*l.q,0)
+ const shipping=db.store.threshold&&subtotal>=db.store.threshold?0:db.shipping
+ const code=str(b.code||'',24).toUpperCase()
+ check(!code||code===db.store.code&&subtotal>=db.store.minimum,'Offer unavailable or minimum order not met.')
+ const discount=code?Math.floor(subtotal*db.store.percent/100):0
+ return {shipping,discount,code,total:subtotal+shipping-discount}
+ }
  const approved=db.reviews.filter(r=>r.status==='Published'&&db.products.some(p=>p.id===r.product&&p.status==='Published')).map(({product,rating,text,author,date})=>({product,rating,text,author,date}))
- const publicData=()=>({reviews:approved,products:db.products.filter(p=>p.status==='Published'||(!db.live&&p.status==='Sample')).map(({sku,...p})=>p),live:db.live,shipping:db.shipping,contact:db.contact})
- const state=()=>{const {hash,salt,...data}=db;return data}
+ const publicData=()=>({store:db.store,reviews:approved,products:db.products.filter(p=>p.status==='Published'||(!db.live&&p.status==='Sample')).map(({sku,...p})=>p),live:db.live,shipping:db.shipping,contact:db.contact})
+ const state=()=>{const {hash,salt,...data}=db;return {...data,orders:data.orders.map(({token,customer,...o})=>o)}}
  async function save(){
  db.version++
  if(result)check(result.blob.etag,'Cannot verify version',503)
@@ -80,7 +91,7 @@ export default async function handler(req,res){
  check(p&&q<=10&&p.price===l.price,'Product changed. Refresh the shop.')
  return {id:p.id,name:p.name,price:p.price,q,option:str(l.option||'',100),note:str(l.note||'',60)}
  })
- const demo={id,items,date:Date.now(),demo:true,status:'Demo complete',method:one(b.method,['Demo UPI','Demo card','Demo COD']),shipping:db.shipping,total:items.reduce((t,l)=>t+l.q*l.price,db.shipping)}
+ const demo={id,items,date:Date.now(),demo:true,status:'Demo complete',method:one(b.method,['Demo UPI','Demo card','Demo COD']),...costs(items)}
  check(b.total===demo.total)
  if(b.member){
  check(signed,'Please sign in again.',401)
@@ -92,14 +103,19 @@ export default async function handler(req,res){
  }
  return res.json(demo)
  }
- if(post&&['review','track'].includes(a)){
+ if(post&&['review','track','request'].includes(a)){
  const ip='lookup:'+req.headers['x-real-ip'],now=Date.now()
  let f=fails.get(ip);if(!f||f.until<now)f={until:now+600000,count:0}
  fails.set(ip,f);check(++f.count<=20,'Try again in ten minutes.',429)
  const ref=str(b.ref,8,8).toLowerCase(),phone=str(b.phone,10,10)
  const o=db.orders.find(x=>x.id.slice(0,8)===ref&&x.phone===phone)
  check(o,'Check your order reference and mobile number.',404)
- if(a==='track')return res.json({status:o.status,tracking:o.tracking,items:o.items.map(({id,name})=>({id,name}))})
+ if(a==='request'){
+ check(['New','Confirmed','Packed','Delivered'].includes(o.status)&&!o.request,'This order cannot accept a new request.')
+ o.request={type:o.status==='Delivered'?'Return':'Cancellation',reason:str(b.reason,300,4),state:'Pending',date:Date.now()}
+ log(o.request.type+' requested · #'+ref);await save();return res.json({ok:true})
+ }
+ if(a==='track')return res.json({status:o.status,request:o.request?.state,history:o.history||[],paid:o.paid,refunded:o.refunded,tracking:o.tracking,items:o.items.map(({id,name})=>({id,name}))})
  check(o.status==='Delivered'&&o.items.some(x=>x.id===b.product),'Only delivered purchases can be reviewed.')
  check(!db.reviews.some(r=>r.order===o.id&&r.product===b.product),'You already submitted a review for this item.')
  db.reviews.unshift({id:randomUUID(),date:now,order:o.id,product:b.product,author:str(b.author,32,1),text:str(b.text,600,5),rating:one(b.rating,[1,2,3,4,5]),status:'Pending'})
@@ -122,9 +138,11 @@ export default async function handler(req,res){
  p.stock-=q
  return {id:p.id,name:p.name,sku:p.sku,price:p.price,q,option,note:p.kind==='Custom'?str(l.note||'',60):''}
  })
- const total=items.reduce((s,l)=>s+l.price*l.q,db.shipping)
+ const prices=costs(items),total=prices.total
+ check(!db.orders.some(o=>o.id.slice(0,8)===id.slice(0,8)),'Order reference conflict. Please retry with a fresh cart.')
  check(total===b.total,'Total changed. Refresh before ordering.')
- db.orders.unshift({id,customer:signed&&b.member?uid:null,token,date:Date.now(),name:str(b.name,80,2),phone,pin,address:str(b.address,300,10),items,total,shipping:db.shipping,status:'New',paid:false,tracking:'',notes:''})
+ db.orders.unshift({id,customer:signed&&b.member?uid:null,token,date:Date.now(),name:str(b.name,80,2),phone,pin,address:str(b.address,300,10),items,...prices,history:[{date:Date.now(),status:'New'}],status:'New',paid:false,tracking:'',notes:''})
+ log('New order #'+id.slice(0,8)+' · '+items.map(l=>l.sku+' −'+l.q).join(', '))
  await save();return res.json({id})
  }
  const cookie=req.headers.cookie?.match(/(?:^|; *)bp_session=([^;]+)/)?.[1]||''
@@ -147,7 +165,22 @@ export default async function handler(req,res){
  if(!auth)return res.status(401).json({setup:!db.hash,error:'Sign in to continue.'})
  if(!post)return res.json(state())
  check(b.version===db.version,'Another change was saved. Refresh and try again.',409)
- if(a==='product'){
+ if(a==='bulk'){
+ check(Array.isArray(b.ids)&&b.ids.length&&b.ids.length<=500)
+ const ids=new Set(b.ids),selected=db.products.filter(p=>ids.has(p.id))
+ check(selected.length===ids.size)
+ for(const p of selected){
+ const prev=p.stock
+ if(b.mode==='stock'){
+ check(Number.isSafeInteger(b.delta)&&b.delta!==0)
+ p.stock=num(p.stock+b.delta)
+ log(p.sku+' · stock '+prev+' → '+p.stock+' · '+str(b.reason,90,2))
+ }else{
+ p.status=one(b.mode,['Published','Draft','Archived'])
+ log(p.sku+' · '+p.status)
+ }
+ }
+ }else if(a==='product'){
  const p=b.product,old=db.products.find(x=>x.id===p.id)
  check(!p.id||old)
  const sku=str(p.sku,40,1).toUpperCase()
@@ -163,21 +196,56 @@ export default async function handler(req,res){
  image='/api/oms?action=image&id='+id
  }
  check(image,'Choose a photo.')
- const next={id:old?.id??randomUUID(),sku,image,kind,options,status:one(p.status,['Published','Draft','Archived','Sample']),name:str(p.name,90,2),category:str(p.category,40,2),description:str(p.description,1500,2),price:num(p.price,1),stock:num(p.stock)}
+ const other=[]
+ if(p.gallery){
+ check(Array.isArray(p.gallery)&&p.gallery.length<=3)
+ for(const src of p.gallery){
+ if(old?.gallery?.includes(src)){other.push(src);continue}
+ const bytes=Buffer.from(src,'base64')
+ check(bytes.length<800000&&bytes.toString('ascii',8,12)==='WEBP','Choose smaller photos.')
+ const id=randomUUID()
+ await put('products/'+id+'.webp',bytes,{access:'private',addRandomSuffix:false,contentType:'image/webp'})
+ other.push('/api/oms?action=image&id='+id)
+ }
+ }
+ const next={featured:!!p.featured,gallery:p.gallery?other:old?.gallery||[],id:old?.id??randomUUID(),sku,image,kind,options,status:one(p.status,['Published','Draft','Archived','Sample']),name:str(p.name,90,2),category:str(p.category,40,2),description:str(p.description,1500,2),price:num(p.price,1),stock:num(p.stock)}
+ log(sku+' · '+next.status+' · stock '+(old?.stock||0)+' → '+next.stock)
  if(old)Object.assign(old,next);else db.products.unshift(next)
+ }else if(a==='store'){
+ const code=str(b.code,24).toUpperCase(),percent=num(b.percent)
+ check(!code||/^[A-Z0-9_-]{3,24}$/.test(code)&&percent>=1&&percent<=90,'Use a 3–24 character code with a discount of 1–90%.')
+ db.store={code,percent,minimum:num(b.minimum),threshold:num(b.threshold),low:num(b.low),headline:str(b.headline,130),banner:str(b.banner,120),returns:str(b.returns,900),delivery:str(b.delivery,500)}
+ log('Storefront and offer settings updated')
  }else if(a==='settings'){
+ log(b.live?'Saved COD settings':'Saved preview settings')
  db.live=!!b.live;db.shipping=num(b.shipping);db.contact=str(b.contact,100)
  check(!db.live||db.products.some(p=>p.status==='Published'&&p.stock>0)&&db.contact,'Publish an in-stock product and enter support contact first.')
  }else if(a==='update'){
  const o=db.orders.find(x=>x.id===b.id);check(o)
  const flow={New:['Confirmed','Cancelled'],Confirmed:['Packed','Cancelled'],Packed:['Shipped','Cancelled'],Shipped:['Delivered','Returned'],Delivered:['Returned'],Cancelled:[],Returned:[]}
  one(b.status,[o.status,...flow[o.status]])
- if(b.status!==o.status&&['Cancelled','Returned'].includes(b.status))for(const l of o.items)db.products.find(p=>p.id===l.id).stock+=l.q
+ if(o.request?.state==='Pending'){
+ const resolution=one(b.resolution||'Pending',['Pending','Approved','Declined'])
+ o.request.state=['Cancelled','Returned'].includes(b.status)?'Completed':resolution
+ }
+ if(o.request?.state==='Approved'&&['Cancelled','Returned'].includes(b.status))o.request.state='Completed'
+ if(b.status!==o.status){
+ o.history??=[{date:o.date,status:o.status}]
+ o.history.push({date:Date.now(),status:b.status})
+ if(b.status==='Cancelled'||(b.status==='Returned'&&b.restock!==false)){
+ for(const l of o.items){db.products.find(p=>p.id===l.id).stock+=l.q;log(l.sku+' +'+l.q+' · '+b.status)}
+ }
+ }
+ if(b.refunded)check(b.paid&&['Cancelled','Returned'].includes(b.status),'Only closed paid orders can be marked refunded.')
+ o.refunded=!!b.refunded
+ log('#'+o.id.slice(0,8)+' · '+b.status+' · '+(o.refunded?'Refund recorded':b.paid?'Paid':'Unpaid'))
  Object.assign(o,{status:b.status,paid:!!b.paid,tracking:str(b.tracking,150),notes:str(b.notes,800)})
  }else if(a==='moderate'){
  const review=db.reviews.find(x=>x.id===b.id);check(review)
+ log('Review · '+b.status)
  review.status=one(b.status,['Published','Hidden'])
  }else if(a==='password'){
+ check(equal(db.hash,scryptSync(str(b.current,128,12),db.salt,32).toString('hex')),'Current password is incorrect.')
  db.salt=randomUUID();db.hash=scryptSync(str(b.password,128,12),db.salt,32).toString('hex')
  }else check(false)
  await save();if(a==='password')session(true);return res.json(state())
