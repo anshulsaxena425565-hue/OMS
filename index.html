@@ -29,6 +29,9 @@ header{background:#fffdf9;box-shadow:0 3px 14px #3e221506}header img,footer img{
 @media(max-width:360px){header img{width:78px}header .tools{gap:7px}.hero .tools button{font-size:12px;padding:10px}.reviewCard{padding:18px}.drawer{padding:16px}.cartline img{width:48px!important}.tabs button{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.reviewTrack,.pips button:after{transition:none}}
 </style>
+<style>
+.thumbs{display:flex;gap:9px;margin-bottom:13px}.thumbs button{border-radius:10px;border:2px solid transparent;padding:2px}.thumbs button[aria-pressed=true]{border-color:var(--rose)}.thumbs button img{width:56px;height:56px;margin:0;object-fit:cover;border-radius:7px}.offer{margin:15px 0 6px;padding:14px;border-radius:14px;background:#e7f4ed;color:#245441;font-size:14px}.offer input{width:60%;margin:5px 0}.offer button{margin-left:8px}.progress{background:#f9e9ee;padding:14px;border-radius:12px;margin:10px 0;font-size:14px}.progress progress{width:100%;height:7px;accent-color:#da1452}.event{padding:10px;border-left:2px solid var(--rose);margin:4px 0;background:#fbf4f3}.event span{float:right;color:#706365;font-size:13px}.trackBtn{padding:10px 0;color:var(--rose);display:block}.detailPic img{pointer-events:none}.offer strong{display:inline}#fee,#returns{white-space:pre-line}
+</style>
 <aside>Bucket Products · Something for everyone</aside>
 <header><div class=wrap><div><button class=mobile aria-label="Open menu" onclick="menu()"><i aria-hidden=true class="ph ph-list"></i></button><nav><a onclick="filterBy(0)" href="#shop">Shop all</a><a href="#collections">Collections</a><a href="#about">About us</a><a href="#reviews">Reviews</a></nav></div><a href="#"><img src="/logo.svg?v=2" alt="Bucket Products"></a><div class=tools><button aria-label="Search products" onclick="searchShop()"><i aria-hidden=true class="ph ph-magnifying-glass"></i></button><button aria-label="Saved products" onclick="wishlist()"><i class="ph ph-heart"></i></button><button id=person aria-label="Customer account and my orders" onclick="account()"><i class="ph ph-user-circle"></i><span id=accountLabel>Sign in</span></button><button class="dark cart" onclick="bag()"><i aria-hidden=true class="ph ph-shopping-cart"></i>Cart <b id=count>0</b></button></div></div></header>
 <main>
@@ -57,7 +60,7 @@ header{background:#fffdf9;box-shadow:0 3px 14px #3e221506}header img,footer img{
 <dialog id=modal><button id=x aria-label="Close" onclick="modal.close()">×</button><div id=panel></div></dialog>
 <script>
 const $=s=>document.querySelector(s),modal=$('#modal'),panel=$('#panel'),query=$('#query'),grid=$('#grid'),filters=$('#filters'),sort=$('#sort'),money=v=>'₹'+v.toLocaleString('en-IN'),esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-let products=[],cats=[],cat=0,live=false,shipping=0,cart=JSON.parse(localStorage.bucketLines||'[]')
+let store={},coupon="",products=[],cats=[],cat=0,live=false,shipping=0,cart=JSON.parse(localStorage.bucketLines||'[]')
 function filterBy(i){cat=i;query.value='';render()}
 function go(i){filterBy(i);$('#shop').scrollIntoView()}
 function render(){
@@ -69,10 +72,14 @@ function render(){
  }).join('')||'<div style="grid-column:1/-1;text-align:center;padding:30px"><h3>No products found</h3><button class=outline onclick="filterBy(0)">Clear filters</button></div>'
 }
 function show(html,drawer=false){modal.classList.toggle("drawer",drawer);panel.innerHTML=html;modal.showModal();modal.scrollTop=0}
+function picture(button){
+ $('.detailPic img').src=button.querySelector('img').src
+ document.querySelectorAll('.thumbs button').forEach(el=>el.setAttribute('aria-pressed',el===button))
+}
 function detail(i){
  const p=products[i];if(!p)return
  const votes=reviews.filter(r=>r.product===p.id)
- show('<button class=detailPic aria-label="Toggle larger photo" aria-pressed="false" onclick="this.setAttribute(&quot;aria-pressed&quot;,this.classList.toggle(&quot;zoom&quot;))"><img alt="'+esc(p.name)+'" src="'+p.image+'">'+ico('magnifying-glass-plus')+'</button><small>'+esc(p.category)+'</small><h2>'+esc(p.name)+'</h2><strong>'+money(p.price)+'</strong>'+(votes.length?' · ★ '+avg(votes)+' ('+votes.length+')':'')+'<p>'+esc(p.description)+'</p>'+(p.kind==='Standard'?'':'<label class=detailChoice>'+(p.kind==='Size'?'Size':'Palette')+' <select id=variant>'+p.options.split(',').map(x=>'<option>'+esc(x.trim())+'</option>').join('')+'</select></label>')+(p.kind==='Custom'?'<input maxlength=60 id=note placeholder="Name or dedication (optional)">':'')+'<button class=dark '+(live&&!p.stock?'disabled':'')+' onclick="add('+i+')">'+(live&&!p.stock?'Sold out':'Add to cart · '+money(p.price))+'</button><div class=productHelp>'+ico('truck')+(live?'Delivery '+money(shipping)+' · Cash on delivery':'Demo checkout · No charges or shipping')+'</div>')
+ show('<button class=detailPic aria-label="Toggle larger photo" aria-pressed="false" onclick="this.setAttribute(&quot;aria-pressed&quot;,this.classList.toggle(&quot;zoom&quot;))"><img alt="'+esc(p.name)+'" src="'+p.image+'">'+ico('magnifying-glass-plus')+'</button>'+(p.gallery?.length?'<div class=thumbs>'+[p.image,...p.gallery].map((src,k)=>'<button aria-label="View photo '+(k+1)+'" aria-pressed="'+(k===0)+'" onclick="picture(this)"><img src="'+esc(src)+'" alt=""></button>').join('')+'</div>':'')+'<small>'+esc(p.category)+'</small><h2>'+esc(p.name)+'</h2><strong>'+money(p.price)+'</strong>'+(votes.length?' · ★ '+avg(votes)+' ('+votes.length+')':'')+'<p>'+esc(p.description)+'</p>'+(p.kind==='Standard'?'':'<label class=detailChoice>'+(p.kind==='Size'?'Size':'Palette')+' <select id=variant>'+p.options.split(',').map(x=>'<option>'+esc(x.trim())+'</option>').join('')+'</select></label>')+(p.kind==='Custom'?'<input maxlength=60 id=note placeholder="Name or dedication (optional)">':'')+'<button class=dark '+(live&&!p.stock?'disabled':'')+' onclick="add('+i+')">'+(live&&!p.stock?'Sold out':'Add to cart · '+money(p.price))+'</button><div class=productHelp>'+ico('truck')+(live?(shipping?(store.threshold?'Free delivery from '+money(store.threshold):'Delivery '+money(shipping)):'Free delivery')+' · Cash on delivery':'Demo checkout · No charges or shipping')+'</div>')
 }
 function add(i){sessionStorage.removeItem("orderKey");
  const p=products[i],option=$('#variant')?.value||'',note=$('#note')?.value.trim()||'',line=cart.find(l=>l.id===p.id&&l.option===option&&l.note===note)
@@ -112,7 +119,8 @@ async function orders(){
  try{await me()}catch{panel.innerHTML='<p>Unable to load orders.</p><button onclick="orders()">Retry</button>';return}
  if(!modal.open)return
  if(!user)return account()
- panel.innerHTML=`<small>My account</small><h2>Hi, ${esc(user.name.split(' ')[0])}</h2><div class=row><span>${esc(user.email)}</span><button onclick="signout()">Sign out</button></div><h3>My orders (${user.orders.length})</h3>${user.orders.map(o=>`<details><summary>#${short(o)} · ${money(o.total)} <mark>${esc(o.status)}</mark></summary><p>${new Date(o.date).toLocaleDateString('en-IN')} · ${o.demo?esc(o.method)+' · No charge':o.paid?'Paid':'Cash on delivery'}</p>${o.items.map(l=>`<div class=row><span>${esc(l.name)} × ${l.q}<br>${esc([l.option,l.note].filter(Boolean).join(' · '))}</span><b>${money(l.price*l.q)}</b></div>`).join('')}<p>Delivery ${money(o.shipping)}</p>${o.demo?'Test order only. No shipment.':'<p>'+esc(o.address)+' · '+esc(o.pin)+'</p>'+esc(o.tracking||'')}${o.status==='Delivered'?'<button class=outline onclick="writeReview()">Review items</button>':''}</details>`).join('')||'<p>Your first order will appear here.</p>'}<button class=dark onclick="modal.close();go(0)">Continue shopping</button>`
+ panel.innerHTML=`<small>My account</small><h2>Hi, ${esc(user.name.split(' ')[0])}</h2><div class=row><span>${esc(user.email)}</span><button onclick="signout()">Sign out</button></div><h3>My orders (${user.orders.length})</h3>${user.orders.map(o=>`<details><summary>#${short(o)} · ${money(o.total)} <mark>${esc(o.status)}</mark></summary><p>${new Date(o.date).toLocaleDateString('en-IN')} · ${o.demo?esc(o.method)+' · No charge':o.paid?'Paid':'Cash on delivery'}</p>${o.items.map(l=>`<div class=row><span>${esc(l.name)} × ${l.q}<br>${esc([l.option,l.note].filter(Boolean).join(' · '))}</span><b>${money(l.price*l.q)}</b></div>`).join('')}<p>Delivery ${money(o.shipping)} ${o.discount?' · Discount '+money(o.discount):''}</p>${events(o)}${requestButton(o)}${o.demo?'Test order only. No shipment.':'<p>'+esc(o.address)+' · '+esc(o.pin)+'</p>'+esc(o.tracking||'')}${o.status==='Delivered'?'<button class=outline onclick="writeReview()">Review items</button>':''}</details>`).join('')||'<p>Your first order will appear here.</p>'}<button class=dark onclick="modal.close();go(0)">Continue shopping</button>`
+ panel.querySelectorAll('.trackBtn').forEach(btn=>btn.onclick=()=>{const o=user.orders.find(v=>v.id===btn.dataset.order);requestHelp({ref:short(o),phone:o.phone},o.status)})
 }
 function bill(){
  let total=shipping,bad=false
@@ -121,16 +129,30 @@ function bill(){
  if(!p||l.q<1||l.q>10||(live&&p.stock<cart.filter(x=>x.id===l.id).reduce((s,x)=>s+x.q,0))||(p.kind==='Standard'?l.option!=='':!p.options.split(',').map(s=>s.trim()).includes(l.option)))bad=true
  total+=price*l.q;return {...l,price,name:p?.name||'Unavailable',image:p?.image}
  })
- return {items,total,bad}
+ const subtotal=total-shipping,fee=store.threshold&&subtotal>=store.threshold?0:shipping
+ if(coupon!==store.code||subtotal<store.minimum)coupon=''
+ const discount=coupon?Math.floor(subtotal*store.percent/100):0
+ return {items,total:subtotal+fee-discount,bad,subtotal,fee,discount}
 }
 function lines(items,edit=false){
  return items.map((l,k)=>`<div class="row cartline">${l.image?'<img src="'+l.image+'" alt="">':''}<div><b>${esc(l.name)}</b><div class=muted>${esc([l.option,l.note].filter(Boolean).join(' · '))}</div>${edit?`<div class=qty><button aria-label="Decrease quantity" onclick="change(${k},-1)">${ico('minus')}</button>${l.q}<button aria-label="Increase quantity" onclick="change(${k},1)">${ico('plus')}</button><button aria-label="Remove item" onclick="change(${k},-${l.q})">${ico('trash')}</button></div>`:'Qty '+l.q}</div><b>${money(l.price*l.q)}</b></div>`).join('')
 }
-function totals(total){return `<div class=totals><div class=row>Subtotal <span>${money(total-shipping)}</span></div><div class=row>Delivery <span>${money(shipping)}</span></div><div class=row><b>Total</b><b>${money(total)}</b></div></div>`}
+function totals(total){
+ const {subtotal,fee,discount}=bill()
+ return `<div class=totals><div class=row>Subtotal <span>${money(subtotal)}</span></div>${coupon?'<div class=row>Discount · '+esc(coupon)+'<span>−'+money(discount)+'</span></div>':''}<div class=row>Delivery <span>${fee?money(fee):'Free'}</span></div><div class=row><b>Total</b><b>${money(total)}</b></div></div>`
+}
+function perks(){
+ const {subtotal}=bill()
+ let html=''
+ if(store.threshold&&shipping)html+='<div class=progress>'+(subtotal>=store.threshold?'Free delivery unlocked':'Add '+money(store.threshold-subtotal)+' for free delivery')+'<progress max="'+store.threshold+'" value="'+subtotal+'"></progress></div>'
+ if(store.code)html+='<div class=offer><b>'+store.percent+'% off · '+esc(store.code)+'</b><br>'+(subtotal<store.minimum?'Minimum subtotal '+money(store.minimum):'<button onclick="toggleOffer()">'+(coupon?'Remove discount':'Apply discount')+'</button>')+'</div>'
+ return html
+}
+function toggleOffer(){coupon=coupon?'':store.code;sessionStorage.removeItem('orderKey');bag()}
 function bag(){
  save()
  const {items,total,bad}=bill(),extra=products.findIndex(p=>!items.some(l=>l.id===p.id)&&(!live||p.stock>0))
- show(`<h2>Your cart <em>(${$('#count').textContent})</em></h2>${items.length?lines(items,true)+(bad?'<p class=err>Remove unavailable items or reduce quantities.</p>':'')+totals(total)+'<button class=accent '+(bad?'disabled':'')+' onclick="checkout(1)">'+(live?'Checkout':'Demo checkout')+' '+ico('arrow-right')+'</button><button class=textBtn onclick="modal.close()">Continue shopping</button>':'<div class=empty>'+ico('shopping-cart')+'<h3>Your cart is empty</h3><button class=dark onclick="modal.close();go(0)">Find something special</button></div>'}${extra>=0?'<small>You might also like</small>'+mini(products[extra],extra):''}`,true)
+ show(`<h2>Your cart <em>(${$('#count').textContent})</em></h2>${items.length?lines(items,true)+perks()+(bad?'<p class=err>Remove unavailable items or reduce quantities.</p>':'')+totals(total)+'<button class=accent '+(bad?'disabled':'')+' onclick="checkout(1)">'+(live?'Checkout':'Demo checkout')+' '+ico('arrow-right')+'</button><button class=textBtn onclick="modal.close()">Continue shopping</button>':'<div class=empty>'+ico('shopping-cart')+'<h3>Your cart is empty</h3><button class=dark onclick="modal.close();go(0)">Find something special</button></div>'}${extra>=0?'<small>You might also like</small>'+mini(products[extra],extra):''}`,true)
 }
 function checkout(step){
  const {items,total,bad}=bill();if(!items.length||bad)return bag()
@@ -156,8 +178,8 @@ async function place(){
  const id=sessionStorage.orderKey||crypto.randomUUID();sessionStorage.orderKey=id
  busy=true;$('#place').disabled=true;$('#x').disabled=true;modal.oncancel=e=>e.preventDefault()
  try{
- const data=await send({action:live?'order':'demo',id,items,total,method:payment,member:!!user,...(live?{name:delivery.name,address:[delivery.street,delivery.city,delivery.state].join(', '),phone:delivery.phone,pin:delivery.pin}:{})})
- cart=[];save();delivery={};sessionStorage.removeItem('orderKey')
+ const data=await send({action:live?'order':'demo',id,items:items.map(({id,option,note,q,price})=>({id,option,note,q,price})),code:coupon,total,method:payment,member:!!user,...(live?{name:delivery.name,address:[delivery.street,delivery.city,delivery.state].join(', '),phone:delivery.phone,pin:delivery.pin}:{})})
+ cart=[];coupon='';save();delivery={};sessionStorage.removeItem('orderKey')
  show(`<div class=empty>${ico('check-circle')}<h2>${live?'Order placed':'Demo complete'}</h2><b>Order #${short(data)} · ${money(total)}</b><p>${live?'Keep this reference to track your order. Pay on delivery.':'No money was collected and nothing will be shipped.'}</p>${user?'<button class=accent onclick="orders()">My orders</button>':live?'<button class=outline onclick="trackOrder()">Track order</button>':'<p>Guest demos are not saved.</p>'}<button class=textBtn onclick="modal.close();go(0)">Continue shopping</button></div>`,true)
  loadStore()
  }catch(e){panel.querySelector('.err').textContent=e.message;$('#place').disabled=false}
@@ -174,11 +196,23 @@ function identify(review){
  show('<h2>'+(review?'Write a review':'Track your order')+'</h2><p>'+(review?'Verify your delivered order to select a product.':'Use the reference from your order confirmation.')+'</p><form><label>Order reference<input required name=ref placeholder="8 characters, without #" pattern="[a-fA-F0-9]{8}" maxlength=8></label><label>Mobile number<input name=phone required inputmode=numeric pattern="[6-9][0-9]{9}" maxlength=10 placeholder="10 digits"></label><div class=err role=alert></div><button class=dark>'+(review?'Verify purchase':'Check status')+'</button></form>')
  handle(async info=>{
  const data=await send({...info,action:'track'})
- if(!review){show('<small>Order #'+esc(info.ref)+'</small><h2>'+esc(data.status)+'</h2><p>'+data.items.map(p=>esc(p.name)).join('<br>')+'</p>'+(data.tracking?'<p>Courier details · '+esc(data.tracking)+'</p>':'')+(data.status==='Delivered'?'<button class=dark onclick="writeReview()">Write a review</button>':''));return}
+ if(!review){show('<small>Order #'+esc(info.ref)+'</small><h2>'+esc(data.status)+'</h2><p>'+data.items.map(p=>esc(p.name)).join('<br>')+'</p>'+(data.tracking?'<p>Courier details · '+esc(data.tracking)+'</p>':'')+events(data)+requestButton(data)+(data.status==='Delivered'?'<button class=dark onclick="writeReview()">Write a review</button>':''));const btn=panel.querySelector('.trackBtn');if(btn)btn.onclick=()=>requestHelp(info,data.status);return}
  if(data.status!=='Delivered')throw Error('Reviews open when your order is delivered.')
  show('<h2>Review your purchase</h2><form><label>Product <select name=product>'+[...new Map(data.items.map(p=>[p.id,p])).values()].map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join('')+'</select></label><p><label>Rating <select name=rating required><option value="">Select stars</option>'+[5,4,3,2,1].map(n=>'<option value="'+n+'">'+n+' / 5</option>').join('')+'</select></label></p><label>Public display name<input required maxlength=32 name=author></label><label>Your review<textarea minlength=5 maxlength=600 required name=text rows=4></textarea></label><div class=err role=alert></div><button class=dark>Submit review</button></form>')
  handle(async b=>{await send({...info,...b,action:'review',rating:+b.rating});show('<h2>Thank you!</h2><p>Your review is awaiting moderation.</p>')})
  })
+}
+function events(o){
+ const history=(o.history||[]).map(e=>'<div class=event>'+esc(e.status)+'<span>'+new Date(e.date).toLocaleDateString('en-IN')+'</span></div>').join('')
+ return history+(o.refunded?'<p>Refund recorded</p>':'')+(o.request?'<p>Request · '+esc(o.request.state||o.request)+'</p>':'')
+}
+function requestButton(o){
+ if(o.demo||o.request||!['New','Confirmed','Packed','Delivered'].includes(o.status))return ''
+ return '<button class=trackBtn data-order="'+esc(o.id)+'">Request '+(o.status==='Delivered'?'return':'cancellation')+'</button>'
+}
+function requestHelp(info,status){
+ show('<h2>Request '+(status==='Delivered'?'return':'cancellation')+'</h2><p>This sends a request to the store for review. It does not automatically change the order.</p><form><label>Reason<textarea required name=reason minlength=4 maxlength=300></textarea></label><div class=err role=alert></div><button class=dark>Submit request</button></form>')
+ handle(async b=>{await send({...info,...b,action:'request'});show('<h2>Request sent</h2><p>Check your order status for updates.</p><button class=dark onclick="modal.close()">Done</button>')})
 }
 function trackOrder(){identify(false)}
 function writeReview(){identify(true)}
@@ -244,7 +278,7 @@ new ResizeObserver(([entry])=>{if(prevWidth!==entry.contentRect.width){prevWidth
 async function loadStore(){
  try{
  const r=await fetch('/api/oms?action=catalog',{cache:'no-store'});if(!r.ok)throw Error()
- const data=await r.json();products=data.products;live=data.live;shipping=data.shipping;reviews=data.reviews||[]
+ const data=await r.json();store=data.store||{};products=data.products.sort((a,b)=>Number(!!b.featured)-Number(!!a.featured));live=data.live;shipping=data.shipping;reviews=data.reviews||[]
  cats=['All products',...new Set(products.map(p=>p.category))]
  $('aside').textContent=live?'Cash on delivery across India':'Store preview · Sample products and prices · Try demo checkout'
  $('.tiles').innerHTML=cats.slice(1).map((c,i)=>'<button onclick="go('+(i+1)+')"><img alt="" src="'+products.find(p=>p.category===c).image+'"><span>'+esc(c)+'</span></button>').join('')
@@ -259,6 +293,11 @@ async function loadStore(){
  $('#payment').textContent='Yes. Pay the order total on delivery. Online payments are unavailable.'
  $('#returns').textContent='Contact '+data.contact+' with your order reference to request a cancellation or return. Check eligibility with us before sending an item back.'
  }
+ if(store.headline)$('.hero p').textContent=store.headline
+ if(store.banner)$('aside').textContent=(live?'':'Preview · ')+store.banner
+ if(store.returns)$('#returns').textContent=store.returns
+ if(store.threshold&&shipping)$('#delivery').textContent='Free from '+money(store.threshold)
+ $('#fee').textContent=(shipping?'Delivery costs '+money(shipping)+(store.threshold?' below '+money(store.threshold)+'. Delivery is free at or above this subtotal.':' per order.'):'No delivery fee.')+(store.delivery?'\n'+store.delivery:'')
  save();render();showReviews()
  }catch{grid.innerHTML='<button onclick="loadStore()">Store unavailable. Retry</button>'}
 }
