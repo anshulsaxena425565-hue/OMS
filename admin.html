@@ -42,7 +42,7 @@ async function call(body){
 }
 function bind(f,fn){f.onsubmit=async e=>{e.preventDefault();const button=f.querySelector('[type=submit]');button.disabled=true;try{await fn(Object.fromEntries(new FormData(f)))}catch(err){f.querySelector('.error').textContent=err.message}finally{button.disabled=false}}}
 const submit=t=>'<div class=error role=alert></div><button type=submit class=primary>'+t+'</button>'
-function login(setup){app.innerHTML=`<section class=login><img src="/logo.svg" alt="Bucket Products"><div class=eyebrow>Owner access</div><h1>${setup?'Set up your store':'Store manager'}</h1><p>Manage orders, stock and your storefront.</p><form>${setup?'<p>Use the private OMS_SETUP_CODE from your Vercel project to create the owner password.</p><label>Setup code<input name=code type=password required></label>':''}<label>${setup?'Create password':'Password'}<input type=password name=password required minlength=12 maxlength=128 autocomplete="current-password" placeholder="At least 12 characters"></label>${submit(setup?'Activate portal':'Sign in')}</form><a href="/admin?demo=1">Explore a read-only demo →</a><a href="/">Back to shop</a></section>`;bind($('form'),b=>call({...b,action:'login'}))}
+function login(setup){app.innerHTML=`<section class=login><img src="/logo.svg" alt="Bucket Products"><div class=eyebrow>Owner access</div><h1>${setup?'Set up your store':'Store manager'}</h1><p>Manage orders, stock and your storefront.</p><form>${setup?'<p>Use the private OMS_SETUP_CODE from your Vercel project to create the owner password.</p><label>Setup code<input name=code type=password required></label>':''}<label>${setup?'Create password':'Password'}<input type=password name=password required minlength=12 maxlength=128 autocomplete="current-password" placeholder="At least 12 characters"></label>${submit(setup?'Activate portal':'Sign in')}</form><a href="/admin?demo=1">Explore a read-only demo →</a><a href="https://www.bucketproducts.com/">Back to shop</a></section>`;bind($('form'),b=>call({...b,action:'login'}))}
 function toggleMenu(){$('aside').classList.toggle('open')}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('aside')?.classList.remove('open')})
 function nav(p){selected.clear();range=0;collection='';page=p;draw();window.scrollTo(0,0)}
@@ -99,7 +99,7 @@ function batch(){
 function draw(){
  db.store??={low:5,threshold:0,minimum:0,percent:0}
  const counts={Orders:db.orders.filter(x=>x.status==='New').length,Returns:db.orders.filter(x=>x.request?.state==='Pending').length,Reviews:db.reviews.filter(x=>x.status==='Pending').length}
- app.innerHTML=`<aside><button class=mobileNav onclick="toggleMenu()">Close menu</button><img src="/logo.svg?v=2" alt="Bucket Products">${pages.map((p,i)=>(({'0':'Operations','6':'Insights','8':'Manage'})[i]?'<small>'+({0:'Operations',6:'Insights',8:'Manage'})[i]+'</small>':'')+`<button class="${page===p?'active':''}" onclick="nav('${p}')">${icon(icons[i])}${p}${counts[p]?'<em>'+counts[p]+'</em>':''}</button>`).join('')}<small>Account</small><a href="/" target=_blank>${icon('arrow-square-out')}View store</a><button onclick="call({action:'logout'}).catch(e=>notice(e.message))">${icon('sign-out')}${demo?'Exit demo':'Sign out'}</button></aside>
+ app.innerHTML=`<aside><button class=mobileNav onclick="toggleMenu()">Close menu</button><img src="/logo.svg?v=2" alt="Bucket Products">${pages.map((p,i)=>(({'0':'Operations','6':'Insights','8':'Manage'})[i]?'<small>'+({0:'Operations',6:'Insights',8:'Manage'})[i]+'</small>':'')+`<button class="${page===p?'active':''}" onclick="nav('${p}')">${icon(icons[i])}${p}${counts[p]?'<em>'+counts[p]+'</em>':''}</button>`).join('')}<small>Account</small><a href="https://www.bucketproducts.com/" target=_blank>${icon('arrow-square-out')}View store</a><button onclick="call({action:'logout'}).catch(e=>notice(e.message))">${icon('sign-out')}${demo?'Exit demo':'Sign out'}</button></aside>
  <main><div class=row><div class=row><button class=mobileNav aria-label="Menu" onclick="toggleMenu()">${icon('list')}</button><div><div class=eyebrow>Bucket Products / OMS</div><h1>${page}</h1></div></div><div class=tools>${tag(db.live?'COD open':'Preview mode',db.live?'green':'pink')}<button onclick="refresh()">${icon('arrows-clockwise')}Refresh</button><button class=primary onclick="edit()">${icon('plus')}Add product</button></div></div>${demo?'<div class=strip>Read-only tour · Illustrative orders and stock. <a href="/admin">Return to sign in</a></div>':''}<div id=body></div></main>`
  const root=$('#body')
  if(['Overview','Analytics'].includes(page)){dashboard(root)
@@ -139,8 +139,9 @@ function renderRecords(){
  }
  visibleIds=ids
  rows=[headers,...data]
+ if(open===edit)rows=[[...headers,"MRP"],...data.map((r,j)=>[...r,db.products.find(p=>p.id===ids[j]).mrp||""])]
  if(page==='Orders')rows=[[...headers,'Address','PIN','Items','Shipping','Discount','Tracking'],...data.map((row,i)=>{const o=db.orders.find(o=>o.id===ids[i]);return [...row,o.address,o.pin,o.items.map(l=>[l.sku,l.name,l.option,l.note,'×'+l.q].filter(Boolean).join(' ')).join(' | '),o.shipping,o.discount||0,o.tracking||'']})]
- $('#listing').innerHTML='<div class=row><h2>'+data.length+' '+(page==='Inventory'?'stock item':page.toLowerCase().slice(0,-1))+(data.length===1?'':'s')+'</h2><small>Select a row for details</small></div><table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+data.map((v,i)=>'<tr tabindex=0 data-id="'+ids[i]+'">'+v.map((s,j)=>'<td>'+(!j&&open===edit?'<img alt="" src="'+db.products.find(p=>p.id===ids[i]).image+'">':'')+(j>=5||headers[j]==='Stock'?tag(s,['Paid','Published','Delivered'].includes(s)?'green':s==='New'||s==='Unpaid'||Number(s)<=5?'pink':''):esc(s))+'</td>').join('')+'</tr>').join('')+'</tbody></table>'+(!data.length?'<p>No matching records.</p>':'')
+ $('#listing').innerHTML='<div class=row><h2>'+data.length+' '+(page==='Inventory'?'stock item':page.toLowerCase().slice(0,-1))+(data.length===1?'':'s')+'</h2><small>Select a row for details</small></div><table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+data.map((v,i)=>'<tr tabindex=0 data-id="'+ids[i]+'">'+v.map((s,j)=>'<td>'+(!j&&open===edit?'<img alt="" src="'+db.products.find(p=>p.id===ids[i]).image+'">':'')+(open===edit&&j===3?adminPrice(ids[i]):j>=5||headers[j]==='Stock'?tag(s,['Paid','Published','Delivered'].includes(s)?'green':s==='New'||s==='Unpaid'||Number(s)<=5?'pink':''):esc(s))+'</td>').join('')+'</tr>').join('')+'</tbody></table>'+(!data.length?'<p>No matching records.</p>':'')
  if(open===edit){
  $('#batch').textContent='Bulk update ('+selected.size+')'
  $('#listing thead tr').insertAdjacentHTML('afterbegin','<th><input aria-label="Select visible products" type=checkbox '+(ids.length&&ids.every(id=>selected.has(id))?'checked':'')+' onchange="for(const id of visibleIds)this.checked?selected.add(id):selected.delete(id);renderRecords()"></th>')
@@ -150,6 +151,7 @@ function renderRecords(){
 }
 function csv(){let link=document.createElement('a');link.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(row=>row.map(x=>'"'+(/^[\s=+@-]/.test(x)?"'":'')+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv'}));link.download=page+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000)}
 function popup(title,html,fn){modal.innerHTML='<div class=row><h2>'+title+'</h2><button onclick="modal.close()">Close</button></div><form>'+html+submit('Save changes')+'</form>';modal.showModal();modal.scrollTop=0;bind(modal.querySelector('form'),fn)}
+function adminPrice(id){const p=db.products.find(x=>x.id===id);return money(p.price)+(p.mrp>p.price?' <s>'+money(p.mrp)+'</s> '+tag(Math.floor((p.mrp-p.price)*100/p.mrp)+'% off','green'):'')}
 function edit(id){
  const p=db.products.find(x=>x.id===id)||{stock:0,status:'Draft'}
  popup(id?'Edit product':'Add product',`
@@ -159,7 +161,7 @@ function edit(id){
  <label>SKU<input required name=sku maxlength=40 value="${esc(p.sku)}"></label>
  <label>Collection<input required list=cats name=category value="${esc(p.category)}"></label><datalist id=cats>${opts([...new Set(db.products.map(x=>x.category))])}</datalist>
  <label>Description<textarea name=description required maxlength=1500>${esc(p.description)}</textarea></label>
- <div class=row><label>Price ₹<input name=price type=number min=1 required value="${p.price||''}"></label><label>Stock (all options)<input name=stock type=number min=0 required value="${p.stock}"></label></div>
+ <div class=row><label>Selling price ₹<input name=price type=number min=1 required value="${p.price||''}"></label><label>MRP ₹ (optional)<input type=number name=mrp min=1 max=1000000 placeholder="Original price" value="${p.mrp||''}"></label></div><div id=dealPreview class=strip></div><label>Stock (all options)<input name=stock type=number min=0 required value="${p.stock}"></label>
  <label>Product type<select name=kind>${opts(['Standard','Size','Custom'],p.kind)}</select></label>
  <label>Sizes or custom palettes<input name=options placeholder="S, M, L, XL" value="${esc(p.options)}"></label>
  <label>Visibility<select name=status>${opts(['Draft','Published','Archived',...(p.status==='Sample'?['Sample']:[])],p.status)}</select></label>`,async b=>{
@@ -169,8 +171,15 @@ function edit(id){
  for(const file of files)gallery.push(await encode(file))
  const photo=b.file.size?await encode(b.file):undefined
  delete b.photos;b.gallery=gallery;b.featured=!!b.featured
- delete b.file;await call({action:'product',product:{...b,id,photo,price:+b.price,stock:+b.stock}})
+ delete b.file;await call({action:'product',product:{...b,id,photo,price:+b.price,mrp:+b.mrp,stock:+b.stock}})
  })
+ const price=modal.querySelector('[name=price]'),mrp=modal.querySelector('[name=mrp]')
+ function preview(){
+ const v=+price.value,m=+mrp.value
+ mrp.setCustomValidity(m&&m<v?'MRP must be at least the selling price.':'')
+ $('#dealPreview').innerHTML=(p.status==='Sample'?'<b>Sample item · Verify both prices before publishing.</b><br>':'')+(m>v&&v>0?'<b>'+money(v)+'</b> &nbsp; <s>'+money(m)+'</s> &nbsp; '+Math.floor((m-v)*100/m)+'% off · Save '+money(m-v):m&&m<v?'MRP is below the selling price.':'Set a higher MRP to display a discount.')
+ }
+ price.oninput=mrp.oninput=preview;preview()
 }
 function order(id){
  const o=db.orders.find(x=>x.id===id)
