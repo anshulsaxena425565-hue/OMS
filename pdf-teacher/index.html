@@ -35,7 +35,7 @@
       <button class="tool" data-tool="pen" title="Pen (P)" aria-label="Pen"><i class="ph ph-pen"></i><span>Pen</span></button>
       <button class="tool" data-tool="highlight" title="Highlighter (M)" aria-label="Highlighter"><i class="ph ph-highlighter"></i><span>Marker</span></button>
       <button class="tool" data-tool="eraser" title="Eraser (E)" aria-label="Eraser"><i class="ph ph-eraser"></i><span>Eraser</span></button>
-      <button class="tool" data-tool="text" title="Add text (T)" aria-label="Add text"><i class="ph ph-text-t"></i><span>Text</span></button>
+      <button class="tool" data-tool="text" title="Draw a text box (T)" aria-label="Add text"><i class="ph ph-text-t"></i><span>Text</span></button>
       <div class="shape-wrap"><button class="tool" id="shapes" title="Shapes" aria-label="Shapes" aria-expanded="false"><i class="ph ph-shapes"></i><span>Shapes <i class="ph ph-caret-down tiny"></i></span></button>
        <div id="shape-menu" class="popover" hidden>
         <button data-tool="line"><i class="ph ph-minus"></i> Line <kbd>L</kbd></button>
@@ -69,7 +69,13 @@
       <div class="privacy"><i class="ph ph-shield-check"></i> Your documents stay on this device.</div>
     </div>
     <div class="page-host" id="page-host" hidden>
-     <div id="paper" class="paper"><canvas id="pdf-canvas" aria-label="PDF page"></canvas><canvas id="overlay" aria-label="Interactive annotation surface"></canvas><div id="laser-dot"></div></div>
+     <div id="paper" class="paper"><canvas id="pdf-canvas" aria-label="PDF page"></canvas><canvas id="overlay" aria-label="Interactive annotation surface"></canvas><div id="laser-dot"></div>
+      <div id="text-draft" class="text-draft" hidden aria-hidden="true"></div>
+      <div id="text-editor" class="inline-text-editor" hidden>
+       <textarea id="annotation-text" aria-label="Text annotation" placeholder="Type here…" spellcheck="false"></textarea>
+       <button id="text-resize" class="text-resize" aria-label="Resize text box" title="Drag to resize the text box" type="button"></button>
+      </div>
+     </div>
     </div>
     <div class="loading" id="loading" hidden><div class="spinner"></div><span id="loading-text">Opening PDF…</span></div>
   </main>
@@ -78,6 +84,18 @@
    <div class="navigation"><button class="icon-button" id="prev" title="Previous page" aria-label="Previous page"><i class="ph ph-caret-left"></i></button><input id="page-number" type="number" min="1" value="1" aria-label="Page number"/><span id="page-count">/ —</span><button class="icon-button" id="next" title="Next page" aria-label="Next page"><i class="ph ph-caret-right"></i></button></div>
    <div class="zoom"><button class="icon-button" id="zoom-out" title="Zoom out" aria-label="Zoom out"><i class="ph ph-minus"></i></button><button id="zoom-level" class="zoom-value" title="Reset to 100%">100%</button><button class="icon-button" id="zoom-in" title="Zoom in" aria-label="Zoom in"><i class="ph ph-plus"></i></button><button class="icon-button" id="fit" title="Fit whole page"><i class="ph ph-arrows-in-simple"></i></button><button class="icon-button" id="fit-width" title="Fit width"><i class="ph ph-arrows-horizontal"></i></button><button class="icon-button" id="fullscreen" title="Full screen" aria-label="Full screen"><i class="ph ph-corners-out"></i></button></div>
   </footer>
+  <div id="text-controls" class="text-controls" hidden role="toolbar" aria-label="Text formatting">
+   <button type="button" id="text-move" class="text-action text-move" title="Drag to move the text box" aria-label="Move text box"><i class="ph ph-arrows-out-cardinal"></i></button>
+   <span class="text-separator"></span>
+   <select id="font-size" aria-label="Text font size" title="Font size">
+    <option value="12">12</option><option value="16">16</option><option value="18">18</option><option value="22" selected>22</option><option value="26">26</option><option value="32">32</option><option value="40">40</option><option value="48">48</option><option value="64">64</option>
+   </select>
+   <button type="button" id="text-bold" class="text-action" title="Bold text" aria-label="Bold text" aria-pressed="false"><i class="ph ph-text-b"></i></button>
+   <label class="text-color" title="Text colour"><input type="color" id="text-color" aria-label="Text colour" value="#2563eb"></label>
+   <span class="text-separator"></span>
+   <button type="button" id="text-cancel" class="text-action" title="Cancel text edit (Esc)" aria-label="Cancel text edit"><i class="ph ph-x"></i></button>
+   <button type="button" id="text-done" class="text-finish" title="Save text (Ctrl/⌘+Enter)" aria-label="Save text"><i class="ph ph-check"></i><span>Done</span></button>
+  </div>
   <div id="focus-dock" class="focus-dock" hidden aria-label="Focus view controls">
    <button class="dock-tools" id="focus-tools" aria-label="Show teaching tools" aria-expanded="false" title="Show or hide teaching tools"><i class="ph ph-pen"></i><span>Tools</span></button><span class="dock-divider"></span>
    <button class="icon-button" id="focus-prev" title="Previous page" aria-label="Focus previous page"><i class="ph ph-caret-left"></i></button><span id="focus-page-count" class="dock-count">1 / —</span><button class="icon-button" id="focus-next" title="Next page" aria-label="Focus next page"><i class="ph ph-caret-right"></i></button><span class="dock-divider"></span>
@@ -88,8 +106,8 @@
 </div>
 <input type="file" id="file" accept="application/pdf,.pdf" hidden/>
 <div id="toast" role="status" hidden></div>
-<dialog id="text-dialog"><form id="text-form"><h2>Add text</h2><label for="annotation-text">Text on the page</label><textarea id="annotation-text" rows="3" required placeholder="Type your explanation…"></textarea><div class="dialog-row"><label>Font size <select id="font-size"><option value="16">16</option><option value="22" selected>22</option><option value="30">30</option><option value="40">40</option></select></label></div><div class="dialog-actions"><button class="button ghost" type="button" data-close="text-dialog">Cancel</button><button class="button primary" type="submit">Add text</button></div></form></dialog>
-<dialog id="help-dialog"><h2>Keyboard shortcuts</h2><div class="shortcuts"><span>Hand / Pen / Marker / Eraser</span><span><kbd>H</kbd> <kbd>P</kbd> <kbd>M</kbd> <kbd>E</kbd></span><span>Text / Laser</span><span><kbd>T</kbd> <kbd>V</kbd></span><span>Line / Arrow / Rectangle / Circle</span><span><kbd>L</kbd> <kbd>A</kbd> <kbd>R</kbd> <kbd>O</kbd></span><span>Previous / next page</span><span><kbd>←</kbd> <kbd>→</kbd></span><span>Undo / redo</span><span><kbd>Ctrl/⌘ Z</kbd> <kbd>Ctrl/⌘ Shift Z</kbd></span><span>Zoom / fit</span><span><kbd>+</kbd> <kbd>-</kbd> <kbd>0</kbd></span><span>Presentation / focus mode</span><span><kbd>F</kbd> <kbd>G</kbd></span><span>Exit focus / presentation</span><kbd>Esc</kbd><span>Pinch zoom</span><span>Two fingers / Ctrl + scroll</span></div><div class="dialog-actions"><button class="button primary" data-close="help-dialog">Done</button></div></dialog>
+
+<dialog id="help-dialog"><h2>Keyboard shortcuts</h2><div class="shortcuts"><span>Hand / Pen / Marker / Eraser</span><span><kbd>H</kbd> <kbd>P</kbd> <kbd>M</kbd> <kbd>E</kbd></span><span>Text box / Laser</span><span><kbd>T</kbd> <kbd>V</kbd></span><span>Save / cancel text edit</span><span><kbd>Ctrl/⌘ Enter</kbd> <kbd>Esc</kbd></span><span>Line / Arrow / Rectangle / Circle</span><span><kbd>L</kbd> <kbd>A</kbd> <kbd>R</kbd> <kbd>O</kbd></span><span>Previous / next page</span><span><kbd>←</kbd> <kbd>→</kbd></span><span>Undo / redo</span><span><kbd>Ctrl/⌘ Z</kbd> <kbd>Ctrl/⌘ Shift Z</kbd></span><span>Zoom / fit</span><span><kbd>+</kbd> <kbd>-</kbd> <kbd>0</kbd></span><span>Presentation / focus mode</span><span><kbd>F</kbd> <kbd>G</kbd></span><span>Exit focus / presentation</span><kbd>Esc</kbd><span>Pinch zoom</span><span>Two fingers / Ctrl + scroll</span></div><div class="dialog-actions"><button class="button primary" data-close="help-dialog">Done</button></div></dialog>
 </div>
 <script type="module" src="/src/main.js"></script>
 </body></html>
