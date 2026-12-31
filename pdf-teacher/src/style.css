@@ -5,3 +5,22 @@
 @media(max-width:1050px){.sidebar{width:195px}.toolbar{gap:7px;padding:7px 9px}.tool-group{padding-right:7px}.tool{min-width:41px;padding:3px 4px}.colors{gap:5px}.topbar{padding:0 14px;gap:13px}.header-file .save-state{display:none}.tool-group.stroke-group{gap:4px}.stroke-group input{width:51px}.status-left #tool-status{max-width:100px}.zoom .icon-button{width:29px}}
 @media(max-width:740px){.topbar{height:62px;padding:0 10px;gap:7px}.brand strong{font-size:14px}.brand small{font-size:10px}.brand-icon{width:35px;height:35px}.brand-icon i{font-size:21px}.header-file{display:none}.header-actions{gap:2px}.header-actions .button{padding:9px;min-height:35px}.header-actions .button span{display:none}.sidebar{position:absolute;top:62px;bottom:52px;z-index:4;width:205px;box-shadow:8px 0 20px #14204020}.toolbar{gap:6px;flex-wrap:wrap;padding:6px 8px}.tool-group{min-height:35px;padding-right:6px}.tool{height:37px;min-width:34px;font-size:9px;gap:3px}.tool i{font-size:18px}.colors>button{width:18px;height:18px}.history .icon-button{width:28px}.stroke-group input{width:48px}.statusbar{padding:0 6px;gap:4px}.status-left #tool-status,.status-left .live-dot{display:none}.status-left .icon-button{width:26px}.zoom .icon-button{width:25px}.zoom-value{min-width:40px}.navigation input{width:38px}.navigation .icon-button{width:25px}.page-host{padding:17px 12px}.empty-card{padding:23px 13px}.empty-card h1{font-size:27px}.empty-card p{font-size:13px}.empty-view{padding:18px 10px}.illustration{transform:scale(.85);margin-bottom:0}.zoom #fit-width{display:none}}
 @media(max-width:360px){.tool-group.stroke-group{display:none}.tool{min-width:30px}.sidebar{width:180px}.statusbar #fullscreen{display:none}}
+/* Gesture zoom and distraction-free focus layout */
+.has-document .viewport{touch-action:none;overflow-anchor:none;overscroll-behavior:contain}
+.focus-mode .topbar,.focus-mode .sidebar,.focus-mode .statusbar{display:none!important}
+.focus-mode .viewport{background:#202435;background-image:none}
+.focus-mode .page-host{padding:12px 12px 64px;min-height:100%}
+.focus-mode .toolbar{display:none}
+.focus-mode.focus-tools .toolbar{display:flex;position:fixed;top:10px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 20px);min-height:0;border:1px solid #e8e9f2;border-radius:13px;justify-content:center;z-index:30;box-shadow:0 8px 28px #12162940;padding:8px 10px;gap:8px}
+.focus-mode #show-sidebar,.focus-mode #focus-present,.focus-mode #exit-present{display:none!important}
+.focus-dock{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:4px;padding:6px 8px;background:#fff;border:1px solid #e4e6ef;border-radius:15px;box-shadow:0 6px 27px #080c2c55;max-width:calc(100vw - 16px);white-space:nowrap;color:#495469}
+.focus-dock .icon-button{width:32px;height:32px}.focus-dock .icon-button i{font-size:19px}
+.dock-divider{width:1px;height:24px;background:#e1e5ee;margin:0 3px;flex-shrink:0}
+.dock-count{min-width:40px;text-align:center;font-size:12px;color:#657086;font-weight:650;font-variant-numeric:tabular-nums}
+.dock-zoom{border:0;background:transparent;border-radius:7px;color:#657086;min-width:43px;padding:7px 2px;font-weight:650;font-size:12px;font-variant-numeric:tabular-nums}
+.dock-zoom:hover{background:#f1efff;color:var(--accent)}
+.dock-tools,.dock-exit{display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 10px;border:0;border-radius:8px;background:#f4f5fa;color:#586279;font-size:12px;font-weight:650;height:32px}
+.dock-tools i,.dock-exit i{font-size:18px}.dock-tools:hover,.dock-tools.active{background:#eeeaff;color:var(--accent)}.dock-exit{background:#f0edff;color:var(--accent)}.dock-exit:hover{background:#e4deff}
+.focus-mode #toast{bottom:67px}
+@media(max-width:740px){.focus-mode.focus-tools .toolbar{gap:5px;padding:6px;width:calc(100% - 16px)}.focus-dock{gap:2px;padding:5px;bottom:8px;border-radius:12px}.focus-dock .icon-button{width:28px;height:29px}.dock-divider{margin:0 2px}.dock-count{font-size:11px;min-width:34px}.dock-tools,.dock-exit{padding:5px 7px}.dock-zoom{min-width:35px;font-size:11px}}
+@media(max-width:390px){.dock-tools span,.dock-exit span{display:none}.focus-dock #focus-fullscreen{display:none}.dock-tools,.dock-exit{width:31px;padding:0}}
