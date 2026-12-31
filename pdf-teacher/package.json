@@ -1,0 +1,21 @@
+{
+  "name": "bucket-pdf-classroom",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "prebuild": "node prepare-pdf-assets.mjs",
+    "predev": "node prepare-pdf-assets.mjs"
+  },
+  "dependencies": {
+    "@phosphor-icons/web": "2.1.1",
+    "pdfjs-dist": "4.10.38",
+    "pdf-lib": "1.17.1"
+  },
+  "devDependencies": {
+    "vite": "6.1.0"
+  }
+}

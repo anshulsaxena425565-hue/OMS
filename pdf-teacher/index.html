@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="theme-color" content="#f8f9fc"/>
+<title>PDF Classroom · Bucket Products</title>
+</head>
+<body>
+<div id="app">
+<header class="topbar">
+ <div class="brand"><span class="brand-icon"><i class="ph ph-pencil-line"></i></span><div><strong>PDF Classroom</strong><small>by Bucket Products</small></div></div>
+ <div class="header-file"><i class="ph ph-file-pdf"></i><span id="filename">No document open</span><span id="save-state" class="save-state"></span></div>
+ <div class="header-actions">
+  <button class="button ghost" id="open"><i class="ph ph-folder-open"></i><span>Open PDF</span></button>
+  <button class="button ghost" id="present" data-needs-doc title="Teaching mode (F)"><i class="ph ph-presentation-chart"></i><span>Present</span></button>
+  <button class="button primary" id="export" data-needs-doc><i class="ph ph-download-simple"></i><span>Export PDF</span></button>
+ </div>
+</header>
+<div class="workbench">
+ <aside class="sidebar" id="sidebar">
+  <div class="sidebar-title"><div><strong>Document</strong><small id="page-total">No pages yet</small></div><button class="icon-button" id="hide-sidebar" title="Hide page panel"><i class="ph ph-sidebar-simple"></i></button></div>
+  <div class="tabstrip"><button id="pages-tab" class="active"><i class="ph ph-squares-four"></i> Pages</button><button id="search-tab"><i class="ph ph-magnifying-glass"></i> Search</button></div>
+  <div id="page-list" class="page-list"><div class="side-empty"><i class="ph ph-files"></i><p>Page thumbnails will appear here.</p></div></div>
+  <div id="search-panel" hidden><form id="search-form"><input id="search-input" placeholder="Find text in PDF" aria-label="Search PDF"/><button class="icon-button" title="Find" type="submit"><i class="ph ph-magnifying-glass"></i></button></form><div id="search-results"></div></div>
+  <div class="sidebar-bottom"><button id="new-board" class="button outline" data-needs-doc><i class="ph ph-plus"></i> Add whiteboard</button></div>
+ </aside>
+ <section class="studio">
+  <div class="toolbar" id="toolbar">
+    <div class="tool-group">
+      <button class="tool" id="exit-present" hidden title="Exit presentation"><i class="ph ph-x"></i><span>Exit</span></button>
+      <button class="tool" id="show-sidebar" hidden title="Show page panel"><i class="ph ph-sidebar-simple"></i></button>
+      <button class="tool selected" data-tool="hand" title="Hand / pan (H)" aria-label="Hand / pan"><i class="ph ph-hand"></i><span>Hand</span></button>
+      <button class="tool" data-tool="pen" title="Pen (P)" aria-label="Pen"><i class="ph ph-pen"></i><span>Pen</span></button>
+      <button class="tool" data-tool="highlight" title="Highlighter (M)" aria-label="Highlighter"><i class="ph ph-highlighter"></i><span>Marker</span></button>
+      <button class="tool" data-tool="eraser" title="Eraser (E)" aria-label="Eraser"><i class="ph ph-eraser"></i><span>Eraser</span></button>
+      <button class="tool" data-tool="text" title="Add text (T)" aria-label="Add text"><i class="ph ph-text-t"></i><span>Text</span></button>
+      <div class="shape-wrap"><button class="tool" id="shapes" title="Shapes" aria-label="Shapes" aria-expanded="false"><i class="ph ph-shapes"></i><span>Shapes <i class="ph ph-caret-down tiny"></i></span></button>
+       <div id="shape-menu" class="popover" hidden>
+        <button data-tool="line"><i class="ph ph-minus"></i> Line <kbd>L</kbd></button>
+        <button data-tool="arrow"><i class="ph ph-arrow-up-right"></i> Arrow <kbd>A</kbd></button>
+        <button data-tool="rect"><i class="ph ph-square"></i> Rectangle <kbd>R</kbd></button>
+        <button data-tool="ellipse"><i class="ph ph-circle"></i> Circle <kbd>O</kbd></button>
+       </div></div>
+      <button class="tool" data-tool="laser" title="Laser pointer (V)" aria-label="Laser pointer"><i class="ph ph-cursor-click"></i><span>Laser</span></button>
+    </div>
+    <div class="tool-group colors" id="colors" aria-label="Ink color">
+     <button data-color="#202739" style="--ink:#202739" title="Black" aria-label="Black"></button>
+     <button data-color="#dc3549" style="--ink:#dc3549" title="Red" aria-label="Red"></button>
+     <button data-color="#2563eb" style="--ink:#2563eb" title="Blue" aria-label="Blue"></button>
+     <button data-color="#11956f" style="--ink:#11956f" title="Green" aria-label="Green"></button>
+     <button data-color="#f6bb32" style="--ink:#f6bb32" title="Yellow" aria-label="Yellow"></button>
+     <label class="custom-color" title="Custom ink color"><i class="ph ph-palette"></i><input id="custom-color" type="color" value="#2563eb" aria-label="Custom ink color"/></label>
+    </div>
+    <div class="tool-group stroke-group"><label for="size">Size</label><input id="size" type="range" min="1" max="18" value="3" aria-label="Stroke width"/><span id="size-value">3</span></div>
+    <div class="tool-group history"><button class="icon-button" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><i class="ph ph-arrow-u-up-left"></i></button><button class="icon-button" id="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><i class="ph ph-arrow-u-up-right"></i></button><button class="icon-button danger" id="clear" title="Clear current page" aria-label="Clear current page"><i class="ph ph-trash"></i></button></div>
+  </div>
+  <main class="viewport" id="viewport">
+    <div id="empty" class="empty-view">
+      <div class="empty-card" id="dropzone">
+       <div class="illustration" aria-hidden="true"><div class="doc back-doc"></div><div class="doc main-doc"><span class="doc-pdf"><i class="ph ph-file-pdf"></i> PDF</span><div class="fake-line"></div><div class="fake-line short"></div><div class="fake-highlight"></div><div class="fake-line"></div><div class="fake-line short"></div><div class="scribble">✓</div></div><div class="float-pen"><i class="ph ph-pen-nib"></i></div></div>
+       <h1>Teach from any PDF.</h1><p>Open your notes, slides or textbook and turn every page into an interactive teaching board.</p>
+       <button class="button primary large" id="choose"><i class="ph ph-upload-simple"></i> Choose PDF</button>
+       <small>or drag and drop a PDF here</small>
+       <button class="demo-button" id="demo"><i class="ph ph-play-circle"></i> Try a sample lesson <i class="ph ph-arrow-right"></i></button>
+       <button class="demo-button" id="resume" hidden><i class="ph ph-clock-counter-clockwise"></i> Resume last lesson</button>
+      </div>
+      <div class="privacy"><i class="ph ph-shield-check"></i> Your documents stay on this device.</div>
+    </div>
+    <div class="page-host" id="page-host" hidden>
+     <div id="paper" class="paper"><canvas id="pdf-canvas" aria-label="PDF page"></canvas><canvas id="overlay" aria-label="Interactive annotation surface"></canvas><div id="laser-dot"></div></div>
+    </div>
+    <div class="loading" id="loading" hidden><div class="spinner"></div><span id="loading-text">Opening PDF…</span></div>
+  </main>
+  <footer class="statusbar">
+   <div class="status-left"><span class="live-dot"></span><span id="tool-status">Ready to teach</span><button id="help" class="icon-button" title="Keyboard shortcuts"><i class="ph ph-keyboard"></i></button></div>
+   <div class="navigation"><button class="icon-button" id="prev" title="Previous page" aria-label="Previous page"><i class="ph ph-caret-left"></i></button><input id="page-number" type="number" min="1" value="1" aria-label="Page number"/><span id="page-count">/ —</span><button class="icon-button" id="next" title="Next page" aria-label="Next page"><i class="ph ph-caret-right"></i></button></div>
+   <div class="zoom"><button class="icon-button" id="zoom-out" title="Zoom out" aria-label="Zoom out"><i class="ph ph-minus"></i></button><button id="zoom-level" class="zoom-value" title="Reset to 100%">100%</button><button class="icon-button" id="zoom-in" title="Zoom in" aria-label="Zoom in"><i class="ph ph-plus"></i></button><button class="icon-button" id="fit" title="Fit whole page"><i class="ph ph-arrows-in-simple"></i></button><button class="icon-button" id="fit-width" title="Fit width"><i class="ph ph-arrows-horizontal"></i></button><button class="icon-button" id="fullscreen" title="Full screen" aria-label="Full screen"><i class="ph ph-corners-out"></i></button></div>
+  </footer>
+ </section>
+</div>
+<input type="file" id="file" accept="application/pdf,.pdf" hidden/>
+<div id="toast" role="status" hidden></div>
+<dialog id="text-dialog"><form id="text-form"><h2>Add text</h2><label for="annotation-text">Text on the page</label><textarea id="annotation-text" rows="3" required placeholder="Type your explanation…"></textarea><div class="dialog-row"><label>Font size <select id="font-size"><option value="16">16</option><option value="22" selected>22</option><option value="30">30</option><option value="40">40</option></select></label></div><div class="dialog-actions"><button class="button ghost" type="button" data-close="text-dialog">Cancel</button><button class="button primary" type="submit">Add text</button></div></form></dialog>
+<dialog id="help-dialog"><h2>Keyboard shortcuts</h2><div class="shortcuts"><span>Hand / Pen / Marker / Eraser</span><span><kbd>H</kbd> <kbd>P</kbd> <kbd>M</kbd> <kbd>E</kbd></span><span>Text / Laser</span><span><kbd>T</kbd> <kbd>V</kbd></span><span>Line / Arrow / Rectangle / Circle</span><span><kbd>L</kbd> <kbd>A</kbd> <kbd>R</kbd> <kbd>O</kbd></span><span>Previous / next page</span><span><kbd>←</kbd> <kbd>→</kbd></span><span>Undo / redo</span><span><kbd>Ctrl/⌘ Z</kbd> <kbd>Ctrl/⌘ Shift Z</kbd></span><span>Zoom / fit</span><span><kbd>+</kbd> <kbd>-</kbd> <kbd>0</kbd></span><span>Presentation mode</span><kbd>F</kbd></div><div class="dialog-actions"><button class="button primary" data-close="help-dialog">Done</button></div></dialog>
+</div>
+<script type="module" src="/src/main.js"></script>
+</body></html>
